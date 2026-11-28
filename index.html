@@ -19,6 +19,16 @@ input,select,textarea{width:100%;border:1px solid #cfd8e3;border-radius:9px;padd
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#15283f;color:white;padding:12px 17px;border-radius:10px;box-shadow:0 8px 30px #0002;z-index:20;max-width:90%;display:none}
 .modal{position:fixed;inset:0;background:#07182bb8;display:grid;place-items:center;padding:16px;z-index:10}.modalbox{background:white;border-radius:16px;padding:22px;width:min(420px,100%)}.modalbox h3{margin-top:0;color:var(--navy)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:30px 0 12px}
+.cong-card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #0c31500a}
+.cong-body{padding:16px}.cong-card h3{margin:0 0 8px;color:var(--navy)}
+.cong-meta{display:grid;gap:8px;font-size:14px;color:#34445b;margin:12px 0}
+.cong-photo{width:100%;max-height:220px;object-fit:cover;display:block;background:#eef2f6}
+.cong-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cong-buttons button{padding:8px 11px;font-size:12px}
+.cong-filter{display:flex;gap:10px;flex-wrap:wrap;background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.cong-filter input{flex:1;min-width:220px}
 @media(max-width:700px){.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:12px 9px}.stat strong{font-size:22px}.stat span{font-size:11px}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{margin:18px auto}.topline h2{font-size:21px}}
 </style>
 </head>
@@ -57,9 +67,47 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
       <div class="actions"><input id="newCity" placeholder="Nome da cidade" style="max-width:300px"><button type="button" class="secondary" id="addCityBtn">Adicionar cidade</button></div>
     </div>
   </section>
+  <section id="reminderBanner" class="panel hidden" style="border-left:5px solid var(--orange);background:#fffaf1">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div style="font-size:25px">🔔</div>
+      <div><strong style="color:#8a4b00">Atenção aos próximos ensaios</strong><div id="reminderText" class="muted" style="font-size:14px;margin-top:5px"></div></div>
+    </div>
+  </section>
   <section id="eventList" class="grid"><div class="empty">Carregando agenda...</div></section>
 </main>
-<footer>Agenda de Ensaios Musicais • Itabaiana e região</footer>
+
+  <div class="section-title">
+    <div><h2 style="margin:0;color:var(--navy)">Congregações e localidades</h2><div class="muted" style="font-size:13px;margin-top:5px">Endereços, horários, RJM, ensaios locais e contatos.</div></div>
+  </div>
+  <section class="cong-filter">
+    <input id="congSearch" placeholder="Pesquisar congregação, cidade, código ou endereço">
+    <select id="congCityFilter"><option value="">Todas as cidades</option></select>
+  </section>
+  <section id="congAdminPanel" class="panel hidden">
+    <div class="topline"><h3 id="congFormTitle">Cadastrar congregação</h3><span class="pill">ADMINISTRADOR</span></div>
+    <form id="congForm">
+      <input type="hidden" id="congId">
+      <div class="formgrid">
+        <div class="field"><label for="congNome">Nome da congregação *</label><input id="congNome" required></div>
+        <div class="field"><label for="congCodigo">Código da localidade</label><input id="congCodigo" placeholder="Ex.: BR-23-0203"></div>
+        <div class="field"><label for="congCidade">Cidade *</label><input id="congCidade" required placeholder="Ex.: Itabaiana"></div>
+        <div class="field"><label for="congEstado">Estado</label><input id="congEstado" value="SE" maxlength="2"></div>
+        <div class="field"><label for="congRua">Rua / Avenida *</label><input id="congRua" required></div>
+        <div class="field"><label for="congNumero">Número</label><input id="congNumero"></div>
+        <div class="field"><label for="congBairro">Bairro</label><input id="congBairro"></div>
+        <div class="field"><label for="congCep">CEP</label><input id="congCep" placeholder="00000-000"></div>
+        <div class="field"><label for="congWhats">WhatsApp (com DDD)</label><input id="congWhats" placeholder="5579999999999"></div>
+        <div class="field"><label for="congProximo">Próximo culto (texto)</label><input id="congProximo" placeholder="Ex.: Hoje às 19:30"></div>
+        <div class="field full"><label for="congCultos">Dias e horários dos cultos *</label><textarea id="congCultos" required placeholder="Ex.: Qua 19:30 • Sáb 19:30"></textarea></div>
+        <div class="field"><label for="congRjm">Horário de RJM</label><input id="congRjm" placeholder="Ex.: Dom 09:30"></div>
+        <div class="field"><label for="congEnsaio">Ensaio local</label><input id="congEnsaio" placeholder="Ex.: 1º sábado do mês às 17:00"></div>
+        <div class="field full"><label for="congFoto">Foto da fachada</label><input id="congFoto" type="file" accept="image/*"><small class="muted">JPG ou PNG. A imagem ficará disponível para consulta pública.</small><div id="congFotoStatus" class="muted" style="font-size:12px;margin-top:5px"></div></div>
+      </div>
+      <div class="actions"><button type="submit" class="orange" id="congSaveBtn">Salvar congregação</button><button type="button" class="secondary hidden" id="congCancelEdit">Cancelar edição</button></div>
+    </form>
+  </section>
+  <section id="congList" class="grid"><div class="empty">Carregando congregações...</div></section>
+\n<footer>Agenda de Ensaios Musicais • Itabaiana e região</footer>
 <div id="loginModal" class="modal hidden"><div class="modalbox"><h3>Acesso do administrador</h3><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">Entrar</button><button type="button" class="secondary" id="closeLogin">Cancelar</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">O acesso é feito com o usuário criado no Supabase.</p></div></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -67,18 +115,43 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
 const SUPABASE_URL = "https://mkepamdmiwpuebharjuq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hhbDom6zoQkJ3VS1YtnKww_WHlm8pSc";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let currentUser = null, isAdmin = false, events = [], cities = [];
+let currentUser = null, isAdmin = false, events = [], cities = [], congregacoes = [];
 const $ = id => document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4200)}
 function localDate(d){const x=new Date(d);return new Intl.DateTimeFormat("pt-BR",{dateStyle:"long"}).format(x)}
 function todayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function daysFromToday(dateStr){
+ const [y,m,d]=dateStr.split("-").map(Number);
+ const target=new Date(y,m-1,d,12,0,0);
+ const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,0,0);
+ return Math.round((target-today)/86400000);
+}
+function urgencyLabel(dateStr){
+ const n=daysFromToday(dateStr);
+ if(n===0)return '<span class="pill" style="background:#fff1dd;color:#a45a00">HOJE</span>';
+ if(n===1)return '<span class="pill" style="background:#fff1dd;color:#a45a00">AMANHÃ</span>';
+ if(n>1&&n<=3)return `<span class="pill" style="background:#fff1dd;color:#a45a00">EM ${n} DIAS</span>`;
+ return "";
+}
+function shareEvent(e){
+ if(!e)return;
+ const text=[
+  "🎵 *Ensaio musical*",
+  "*"+e.titulo+"*",
+  "📅 "+fmtDate(e.data_ensaio)+" às "+String(e.horario).slice(0,5),
+  "👤 Responsável: "+e.responsavel,
+  "📍 "+[e.localidade,e.cidades?.nome,e.endereco].filter(Boolean).join(" - "),
+  "🗺️ Localização: "+mapUrl(e)
+ ].join("\\n");
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+}
 function fmtDate(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"2-digit",month:"long"}).format(new Date(d+"T12:00:00"))}
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
 async function loadProfile(){
   const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;
   if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error&&data?.papel==="admin")isAdmin=true;}
-  $("adminPanel").classList.toggle("hidden",!isAdmin);$("loginBtn").classList.toggle("hidden",isAdmin);$("logoutBtn").classList.toggle("hidden",!currentUser);
+  $("adminPanel").classList.toggle("hidden",!isAdmin);$("congAdminPanel").classList.toggle("hidden",!isAdmin);$("loginBtn").classList.toggle("hidden",isAdmin);$("logoutBtn").classList.toggle("hidden",!currentUser);
 }
 async function loadCities(){
  const {data,error}=await db.from("cidades").select("id,nome,estado,ativa").eq("ativa",true).order("nome");
@@ -92,12 +165,89 @@ async function loadEvents(){
  if(error){$("eventList").innerHTML='<div class="empty">Não foi possível carregar os ensaios. Confira se as tabelas e permissões foram criadas no Supabase.<br><small>'+esc(error.message)+'</small></div>';return}
  events=data||[];render();await loadCities();
 }
+
+async function loadCongregacoes(){
+ const {data,error}=await db.from("congregacoes").select("*").eq("ativa",true).order("cidade").order("nome");
+ if(error){$("congList").innerHTML='<div class="empty">Não foi possível carregar congregações. Execute primeiro o SQL de configuração.<br><small>'+esc(error.message)+'</small></div>';return}
+ congregacoes=data||[];
+ const cityNames=[...new Set(congregacoes.map(c=>c.cidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ const old=$("congCityFilter").value;
+ $("congCityFilter").innerHTML='<option value="">Todas as cidades</option>'+cityNames.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ $("congCityFilter").value=old;
+ renderCongregacoes();
+}
+function congAddress(c){return [c.endereco,c.numero,c.bairro,c.cep,c.cidade,c.estado,"Brasil"].filter(Boolean).join(", ")}
+function congMap(c){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(congAddress(c))}
+function congWaze(c){return "https://waze.com/ul?q="+encodeURIComponent(congAddress(c))+"&navigate=yes"}
+function renderCongregacoes(){
+ const q=$("congSearch").value.trim().toLowerCase(),city=$("congCityFilter").value;
+ const list=congregacoes.filter(c=>(!city||c.cidade===city)&&[c.nome,c.codigo,c.cidade,c.endereco,c.bairro].join(" ").toLowerCase().includes(q));
+ if(!list.length){$("congList").innerHTML='<div class="empty">Nenhuma congregação cadastrada com esses filtros.</div>';return}
+ $("congList").innerHTML=list.map(c=>{
+  const photo=c.foto_url?`<img class="cong-photo" src="${esc(c.foto_url)}" alt="Fachada de ${esc(c.nome)}">`:'<div class="cong-photo" style="height:105px;display:grid;place-items:center;color:#748398">📷 Foto da fachada ainda não cadastrada</div>';
+  const whatsapp=c.whatsapp?`<button class="secondary" onclick="window.open('https://wa.me/${esc(c.whatsapp.replace(/\D/g,''))}','_blank')">WhatsApp</button>`:'';
+  return `<article class="cong-card">${photo}<div class="cong-body"><div class="eventhead"><h3>${esc(c.nome)}</h3>${c.proximo_culto?'<span class="pill" style="background:#e8f7ef;color:#16845b">Culto informado</span>':''}</div>
+   <div class="cong-meta">
+    <div>📍 ${esc(congAddress(c))}</div>
+    ${c.codigo?`<div>🏷️ Código: <b>${esc(c.codigo)}</b></div>`:""}
+    ${c.proximo_culto?`<div><b>Próximo culto:</b> ${esc(c.proximo_culto)}</div>`:""}
+    ${c.cultos?`<div><b>Cultos:</b> ${esc(c.cultos)}</div>`:""}
+    ${c.rjm?`<div><b>RJM:</b> ${esc(c.rjm)}</div>`:""}
+    ${c.ensaio_local?`<div><b>Ensaio local:</b> ${esc(c.ensaio_local)}</div>`:""}
+   </div>
+   <div class="cong-buttons"><button class="secondary" onclick="window.open('${congMap(c)}','_blank')">📍 Maps</button><button class="secondary" onclick="window.open('${congWaze(c)}','_blank')">➤ Waze</button>${whatsapp}${isAdmin?`<button class="secondary" onclick="editCong('${c.id}')">Editar</button><button class="danger" onclick="deleteCong('${c.id}')">Excluir</button>`:""}</div>
+  </div></article>`;
+ }).join("");
+}
+function resetCongForm(){
+ $("congForm").reset();$("congId").value="";$("congEstado").value="SE";$("congFormTitle").textContent="Cadastrar congregação";$("congSaveBtn").textContent="Salvar congregação";$("congCancelEdit").classList.add("hidden");$("congFotoStatus").textContent="";
+}
+window.editCong=id=>{
+ const c=congregacoes.find(x=>x.id===id);if(!c)return;
+ $("congId").value=c.id;$("congNome").value=c.nome||"";$("congCodigo").value=c.codigo||"";$("congCidade").value=c.cidade||"";$("congEstado").value=c.estado||"SE";$("congRua").value=c.endereco||"";$("congNumero").value=c.numero||"";$("congBairro").value=c.bairro||"";$("congCep").value=c.cep||"";$("congWhats").value=c.whatsapp||"";$("congProximo").value=c.proximo_culto||"";$("congCultos").value=c.cultos||"";$("congRjm").value=c.rjm||"";$("congEnsaio").value=c.ensaio_local||"";
+ $("congFormTitle").textContent="Editar congregação";$("congSaveBtn").textContent="Salvar alterações";$("congCancelEdit").classList.remove("hidden");$("congFotoStatus").textContent=c.foto_url?"Já existe uma foto cadastrada. Selecione outra para substituir.":"";window.scrollTo({top:$("congAdminPanel").offsetTop-10,behavior:"smooth"});
+};
+window.deleteCong=async id=>{
+ if(!confirm("Deseja excluir esta congregação?"))return;
+ const {error}=await db.from("congregacoes").update({ativa:false}).eq("id",id);
+ if(error){toast("Erro ao excluir: "+error.message);return}toast("Congregação removida da consulta.");await loadCongregacoes();
+};
+$("congForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();if(!isAdmin){toast("Apenas administrador pode cadastrar congregações.");return}
+ const id=$("congId").value;
+ const payload={nome:$("congNome").value.trim(),codigo:$("congCodigo").value.trim()||null,cidade:$("congCidade").value.trim(),estado:$("congEstado").value.trim().toUpperCase()||"SE",endereco:$("congRua").value.trim(),numero:$("congNumero").value.trim()||null,bairro:$("congBairro").value.trim()||null,cep:$("congCep").value.trim()||null,whatsapp:$("congWhats").value.replace(/\D/g,"")||null,proximo_culto:$("congProximo").value.trim()||null,cultos:$("congCultos").value.trim(),rjm:$("congRjm").value.trim()||null,ensaio_local:$("congEnsaio").value.trim()||null,ativa:true};
+ const file=$("congFoto").files[0];
+ if(file){
+  if(!file.type.startsWith("image/")){toast("Selecione um arquivo de imagem.");return}
+  if(file.size>5*1024*1024){toast("A foto deve ter até 5 MB.");return}
+  const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,"-");
+  const filePath=`${crypto.randomUUID()}-${safeName}`;
+  $("congFotoStatus").textContent="Enviando foto...";
+  const {error:upErr}=await db.storage.from("fachadas").upload(filePath,file,{upsert:false,contentType:file.type});
+  if(upErr){toast("Erro ao enviar foto: "+upErr.message);return}
+  const {data:pub}=db.storage.from("fachadas").getPublicUrl(filePath);payload.foto_url=pub.publicUrl;
+ }
+ const result=id?await db.from("congregacoes").update(payload).eq("id",id):await db.from("congregacoes").insert(payload);
+ if(result.error){toast("Erro ao salvar congregação: "+result.error.message);return}
+ toast(id?"Congregação atualizada!":"Congregação cadastrada!");resetCongForm();await loadCongregacoes();
+});
+$("congCancelEdit").onclick=resetCongForm;
+$("congSearch").addEventListener("input",renderCongregacoes);
+$("congCityFilter").addEventListener("change",renderCongregacoes);
+
 function render(){
  const todayStr=todayKey();
  const upcoming=events.filter(e=>e.data_ensaio>=todayStr&&e.status==="agendado");
  $("todayCount").textContent=upcoming.filter(e=>e.data_ensaio===todayStr).length;
  $("nextCount").textContent=upcoming.filter(e=>e.data_ensaio!==todayStr).length;
  $("cityCount").textContent=new Set(upcoming.map(e=>e.cidades?.nome).filter(Boolean)).size;
+ const soon=upcoming.filter(e=>daysFromToday(e.data_ensaio)>=0&&daysFromToday(e.data_ensaio)<=3);
+ $("reminderBanner").classList.toggle("hidden",soon.length===0);
+ if(soon.length){
+  $("reminderText").textContent=soon.length===1
+   ? `Há 1 ensaio marcado para ${daysFromToday(soon[0].data_ensaio)===0?"hoje":daysFromToday(soon[0].data_ensaio)===1?"amanhã":"os próximos dias"}. Confira os detalhes abaixo.`
+   : `Há ${soon.length} ensaios nos próximos 3 dias. Confira as datas e compartilhe os avisos pelo WhatsApp.`;
+ }
  const q=$("search").value.trim().toLowerCase(),city=$("cityFilter").value,period=$("periodFilter").value;
  let list=events.filter(e=>{
   const text=[e.titulo,e.responsavel,e.endereco,e.localidade,e.cidades?.nome].join(" ").toLowerCase();
@@ -111,9 +261,9 @@ function render(){
  if(!list.length){$("eventList").innerHTML='<div class="empty"><strong>Nenhum ensaio encontrado.</strong><br>Quando um administrador cadastrar um ensaio, ele aparecerá aqui.</div>';return}
  $("eventList").innerHTML=list.map(e=>{
   const status=e.status==="cancelado"?'<span class="pill cancel">Cancelado</span>':e.status==="realizado"?'<span class="pill done">Realizado</span>':'<span class="pill">Agendado</span>';
-  return `<article class="event"><div class="eventhead"><div><h3>${esc(e.titulo)}</h3>${status}</div>${e.data_ensaio===todayStr?'<span class="pill" style="background:#fff1dd;color:#a45a00">HOJE</span>':''}</div>
+  return `<article class="event"><div class="eventhead"><div><h3>${esc(e.titulo)}</h3>${status}</div>${urgencyLabel(e.data_ensaio)}</div>
   <div class="details"><div>📅 <span><b>${fmtDate(e.data_ensaio)}</b> às ${esc(String(e.horario).slice(0,5))}</span></div><div>👤 <span>Responsável: <b>${esc(e.responsavel)}</b></span></div><div>📍 <span><b>${esc(e.cidades?.nome||"Cidade não informada")}</b>${e.localidade?" • "+esc(e.localidade):""}<br>${esc(e.endereco)}</span></div>${e.observacoes?`<div>ℹ️ <span>${esc(e.observacoes)}</span></div>`:""}</div>
-  <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Abrir localização ↗</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div></article>`;
+  <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Abrir localização ↗</button><button class="orange" onclick="shareEvent(events.find(x=>x.id==='${e.id}'))">Compartilhar WhatsApp</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div></article>`;
  }).join("");
 }
 function resetForm(){ $("eventForm").reset();$("eventId").value="";$("formTitle").textContent="Cadastrar novo ensaio";$("saveBtn").textContent="Salvar ensaio";$("cancelEdit").classList.add("hidden");}
@@ -129,10 +279,10 @@ $("eventForm").addEventListener("submit",async ev=>{
 });
 $("addCityBtn").onclick=async()=>{if(!isAdmin)return;const nome=$("newCity").value.trim();if(!nome){toast("Digite o nome da cidade.");return}const {error}=await db.from("cidades").insert({nome,estado:"SE"});if(error){toast(error.message);return}$("newCity").value="";toast("Cidade adicionada.");await loadCities();};
 $("loginBtn").onclick=()=>$("loginModal").classList.remove("hidden");$("closeLogin").onclick=()=>$("loginModal").classList.add("hidden");
-$("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){toast("Não foi possível entrar: "+error.message);return}$("loginModal").classList.add("hidden");await loadProfile();await loadEvents();toast(isAdmin?"Acesso de administrador liberado.":"Login realizado, mas seu perfil não é administrador.");};
+$("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){toast("Não foi possível entrar: "+error.message);return}$("loginModal").classList.add("hidden");await loadProfile();await loadEvents();await loadCongregacoes();toast(isAdmin?"Acesso de administrador liberado.":"Login realizado, mas seu perfil não é administrador.");};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
-(async()=>{await loadProfile();await loadEvents();})();
+(async()=>{await loadProfile();await loadEvents();await loadCongregacoes();})();
 </script>
 </body>
 </html>
