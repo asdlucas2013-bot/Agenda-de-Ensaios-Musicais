@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#083b70">
+<title>Agenda de Ensaios Musicais</title>
+<style>
+:root{--navy:#083b70;--blue:#0877bd;--teal:#19a9ad;--orange:#f28a18;--bg:#f3f6fa;--ink:#142238;--muted:#68778b;--line:#e2e8f0;--white:#fff;--green:#16845b;--red:#bd3b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#062d57,#0876b7);color:white;padding:22px max(18px,calc((100% - 1120px)/2));border-bottom:5px solid var(--orange)}
+.brand{display:flex;align-items:center;gap:14px}.mark{width:48px;height:48px;border:7px solid var(--teal);border-right-color:var(--orange);border-bottom-color:#1682c5;border-radius:50%;display:grid;place-items:center;font-weight:900;color:white}.brand h1{font-size:clamp(19px,3vw,27px);margin:0}.brand p{margin:4px 0 0;color:#d6e8f8;font-size:13px}
+.wrap{max-width:1120px;margin:24px auto;padding:0 16px}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h2{margin:0;font-size:24px}.muted{color:var(--muted)}button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--navy);color:white;font-weight:700;cursor:pointer;font-size:14px}button.secondary{background:#e8f0f8;color:var(--navy)}button.orange{background:var(--orange);color:#17243a}button.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:16px}.stat strong{display:block;font-size:27px;color:var(--navy)}.stat span{font-size:13px;color:var(--muted)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0}.filters input,.filters select{flex:1;min-width:180px}
+input,select,textarea{width:100%;border:1px solid #cfd8e3;border-radius:9px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}textarea{min-height:78px;resize:vertical}label{display:block;font-size:13px;font-weight:700;margin:0 0 6px;color:#34445b}.field{margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.event{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 3px 12px #0c31500a}.eventhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.event h3{margin:0 0 9px;font-size:18px;color:var(--navy)}.pill{font-size:11px;font-weight:800;border-radius:20px;padding:5px 9px;background:#e7f6ef;color:var(--green);white-space:nowrap}.pill.cancel{background:#fff0f0;color:var(--red)}.pill.done{background:#edf0f5;color:#536174}.details{display:grid;gap:8px;margin:12px 0;color:#34445b;font-size:14px}.details div{display:flex;gap:8px;align-items:flex-start}.details b{color:#182b44}.eventfoot{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}.eventfoot button{padding:8px 11px;font-size:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0}.panel h3{margin:0 0 14px;color:var(--navy)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.empty{background:white;border:1px dashed #b9c7d6;border-radius:14px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#15283f;color:white;padding:12px 17px;border-radius:10px;box-shadow:0 8px 30px #0002;z-index:20;max-width:90%;display:none}
+.modal{position:fixed;inset:0;background:#07182bb8;display:grid;place-items:center;padding:16px;z-index:10}.modalbox{background:white;border-radius:16px;padding:22px;width:min(420px,100%)}.modalbox h3{margin-top:0;color:var(--navy)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+
+@media(max-width:700px){.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:12px 9px}.stat strong{font-size:22px}.stat span{font-size:11px}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{margin:18px auto}.topline h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">♪</div><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
+<main class="wrap">
+  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="loginBtn">Entrar como administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <section class="stats">
+    <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
+    <div class="stat"><strong id="nextCount">0</strong><span>Próximos ensaios</span></div>
+    <div class="stat"><strong id="cityCount">0</strong><span>Cidades na agenda</span></div>
+  </section>
+  <section class="filters">
+    <input id="search" placeholder="Pesquisar por ensaio, responsável ou endereço">
+    <select id="cityFilter"><option value="">Todas as cidades</option></select>
+    <select id="periodFilter"><option value="upcoming">Próximos ensaios</option><option value="all">Todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
+  </section>
+  <section id="adminPanel" class="panel hidden">
+    <div class="topline"><h3 id="formTitle">Cadastrar novo ensaio</h3><span class="pill">ADMINISTRADOR</span></div>
+    <form id="eventForm">
+      <input type="hidden" id="eventId">
+      <div class="formgrid">
+        <div class="field full"><label for="titulo">Nome do ensaio *</label><input id="titulo" required placeholder="Ex.: Ensaio regional"></div>
+        <div class="field"><label for="data">Data *</label><input id="data" type="date" required></div>
+        <div class="field"><label for="hora">Horário *</label><input id="hora" type="time" required></div>
+        <div class="field full" style="background:#f4f8fc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0">
+          <label style="display:flex;align-items:center;gap:9px;font-weight:700"><input type="checkbox" id="repetirEnsaio" style="width:auto"> Repetir este ensaio automaticamente</label>
+          <div id="recurrenceOptions" class="formgrid" style="margin-top:10px">
+            <div class="field"><label for="recurrenceOrdinal">Qual sábado/dia do mês?</label><select id="recurrenceOrdinal"><option value="1">1º</option><option value="2">2º</option><option value="3">3º</option><option value="4" selected>4º</option><option value="5">5º</option><option value="-1">Último</option></select></div>
+            <div class="field"><label for="recurrenceWeekday">Dia da semana</label><select id="recurrenceWeekday"><option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6" selected>Sábado</option></select></div>
+            <div class="field"><label for="recurrenceInterval">Frequência</label><select id="recurrenceInterval"><option value="1">Mensal</option><option value="2">Bimestral</option><option value="3">Trimestral</option></select></div>
+            <div class="field"><label for="recurrenceMonths">Por quanto tempo?</label><select id="recurrenceMonths"><option value="3">3 meses</option><option value="6">6 meses</option><option value="12" selected>12 meses</option><option value="18">18 meses</option><option value="24">24 meses</option></select></div>
+            <div class="field full"><small class="muted">Selecione Mensal, Bimestral ou Trimestral. Marque a caixa acima para cadastrar as datas automaticamente.</small></div>
+          </div>
+        </div>
+        <div class="field"><label for="responsavel">Responsável *</label><input id="responsavel" required placeholder="Nome de quem organiza"></div>
+        <div class="field"><label for="cidade">Cidade *</label><input id="cidade" required list="cityOptions" placeholder="Ex.: Itabaiana"><datalist id="cityOptions"></datalist></div>
+        <div class="field full"><label for="igrejaNome">Nome da igreja / congregação *</label><input id="igrejaNome" required placeholder="Nome da igreja ou congregação"></div>
+        <div class="field full"><label for="localidade">Localidade / salão (opcional)</label><input id="localidade" placeholder="Nome da localidade ou salão"></div>
+        <div class="field full"><label for="endereco">Endereço completo da igreja *</label><input id="endereco" required placeholder="Rua, número, bairro e ponto de referência"></div>
+        <div class="field"><label for="codigoLocalidade">Código da localidade</label><input id="codigoLocalidade" placeholder="Ex.: BR-23-0203"></div>
+        <div class="field"><label for="bairroIgreja">Bairro</label><input id="bairroIgreja" placeholder="Bairro"></div>
+        <div class="field"><label for="cepIgreja">CEP</label><input id="cepIgreja" placeholder="00000-000"></div>
+        <div class="field"><label for="whatsappIgreja">WhatsApp do responsável pela parte musical</label><input id="whatsappIgreja" placeholder="DDD + número"></div>
+        <div class="field full"><label for="cultosIgreja">Dias e horários dos cultos</label><textarea id="cultosIgreja" placeholder="Ex.: Qua 19:30 • Sáb 19:30"></textarea></div>
+        <div class="field"><label for="proximoCulto">Próximo culto</label><input id="proximoCulto" placeholder="Ex.: Hoje às 19:30"></div>
+        <div class="field"><label for="rjmIgreja">Horário de RJM</label><input id="rjmIgreja" placeholder="Ex.: Dom 09:30"></div>
+        <div class="field full"><label for="fotoIgreja">Foto da fachada da igreja</label><input id="fotoIgreja" type="file" accept="image/*"><small class="muted">Imagem JPG, PNG ou WEBP de até 5 MB.</small><div id="fotoIgrejaStatus" class="muted" style="font-size:12px"></div></div>
+        <div class="field full"><label for="observacoes">Observações do ensaio</label><textarea id="observacoes" placeholder="Orientações adicionais (opcional)"></textarea></div>
+      </div>
+      <div class="actions"><button type="submit" class="orange" id="saveBtn">Salvar ensaio</button><button type="button" class="secondary hidden" id="cancelEdit">Cancelar edição</button></div>
+    </form>
+    <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:15px">
+      <h3 style="font-size:15px">Adicionar cidade à lista</h3>
+      <div class="actions"><input id="newCity" placeholder="Nome da cidade" style="max-width:300px"><button type="button" class="secondary" id="addCityBtn">Adicionar cidade</button></div>
+    </div>
+  </section>
+  <section id="reminderBanner" class="panel hidden" style="border-left:5px solid var(--orange);background:#fffaf1">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div style="font-size:25px">🔔</div>
+      <div><strong style="color:#8a4b00">Atenção aos próximos ensaios</strong><div id="reminderText" class="muted" style="font-size:14px;margin-top:5px"></div></div>
+    </div>
+  </section>
+  <section id="eventList" class="grid"><div class="empty">Carregando agenda...</div></section>
+</main>
+
+<footer>Agenda de Ensaios Musicais • Itabaiana e região</footer>
+<div id="loginModal" class="modal hidden"><div class="modalbox"><h3>Acesso do administrador</h3><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">Entrar</button><button type="button" class="secondary" id="closeLogin">Cancelar</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">O acesso é feito com o usuário criado no Supabase.</p></div></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://mkepamdmiwpuebharjuq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hhbDom6zoQkJ3VS1YtnKww_WHlm8pSc";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null, isAdmin = false, events = [], cities = [];
+const $ = id => document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4200)}
+function localDate(d){const x=new Date(d);return new Intl.DateTimeFormat("pt-BR",{dateStyle:"long"}).format(x)}
+function todayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function daysFromToday(dateStr){
+ const [y,m,d]=dateStr.split("-").map(Number);
+ const target=new Date(y,m-1,d,12,0,0);
+ const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,0,0);
+ return Math.round((target-today)/86400000);
+}
+function urgencyLabel(dateStr){
+ const n=daysFromToday(dateStr);
+ if(n===0)return '<span class="pill" style="background:#fff1dd;color:#a45a00">HOJE</span>';
+ if(n===1)return '<span class="pill" style="background:#fff1dd;color:#a45a00">AMANHÃ</span>';
+ if(n>1&&n<=3)return `<span class="pill" style="background:#fff1dd;color:#a45a00">EM ${n} DIAS</span>`;
+ return "";
+}
+function shareEvent(e){
+ if(!e)return;
+ const text=[
+  "🎵 *Ensaio musical*",
+  "*"+e.titulo+"*",
+  "📅 "+fmtDate(e.data_ensaio)+" às "+String(e.horario).slice(0,5),
+  "👤 Responsável: "+e.responsavel,
+  "⛪ Igreja: "+(e.igreja_nome||e.localidade||""),
+  "📍 "+[e.cidades?.nome,e.endereco,e.bairro_igreja,e.cep_igreja].filter(Boolean).join(" - "),
+  e.codigo_localidade?"🏷️ Código: "+e.codigo_localidade:"",
+  e.cultos_igreja?"⛪ Cultos: "+e.cultos_igreja:"",
+  e.proximo_culto?"🕒 Próximo culto: "+e.proximo_culto:"",
+  e.rjm_igreja?"🎼 RJM: "+e.rjm_igreja:"",
+  e.whatsapp_igreja?"📱 WhatsApp: "+e.whatsapp_igreja:"",
+  "🗺️ Localização: "+mapUrl(e)
+ ].join("\\n");
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+}
+function fmtDate(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"2-digit",month:"long"}).format(new Date(d+"T12:00:00"))}
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
+async function loadProfile(){
+  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;
+  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error&&data?.papel==="admin")isAdmin=true;}
+  $("adminPanel").classList.toggle("hidden",!isAdmin);$("loginBtn").classList.toggle("hidden",isAdmin);$("logoutBtn").classList.toggle("hidden",!currentUser);
+}
+async function loadCities(){
+ const {data,error}=await db.from("cidades").select("id,nome,estado,ativa").eq("ativa",true).order("nome");
+ if(error){toast("Erro ao carregar cidades: "+error.message);return}
+ cities=data||[];const opts=cities.map(c=>`<option value="${esc(c.nome)}">`).join("");$("cityOptions").innerHTML=opts;
+ const selected=$("cityFilter").value;$("cityFilter").innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)} - ${esc(c.estado)}</option>`).join("");$("cityFilter").value=selected;
+ $("cityCount").textContent=new Set(events.map(e=>e.cidades?.nome).filter(Boolean)).size;
+}
+async function loadEvents(){
+ const {data,error}=await db.from("ensaios").select("*, cidades(nome,estado)").order("data_ensaio",{ascending:true}).order("horario",{ascending:true});
+ if(error){$("eventList").innerHTML='<div class="empty">Não foi possível carregar os ensaios. Confira se as tabelas e permissões foram criadas no Supabase.<br><small>'+esc(error.message)+'</small></div>';return}
+ events=data||[];render();await loadCities();
+}
+
+function render(){
+ const todayStr=todayKey();
+ const upcoming=events.filter(e=>e.data_ensaio>=todayStr&&e.status==="agendado");
+ $("todayCount").textContent=upcoming.filter(e=>e.data_ensaio===todayStr).length;
+ $("nextCount").textContent=upcoming.filter(e=>e.data_ensaio!==todayStr).length;
+ $("cityCount").textContent=new Set(upcoming.map(e=>e.cidades?.nome).filter(Boolean)).size;
+ const soon=upcoming.filter(e=>daysFromToday(e.data_ensaio)>=0&&daysFromToday(e.data_ensaio)<=3);
+ $("reminderBanner").classList.toggle("hidden",soon.length===0);
+ if(soon.length){
+  $("reminderText").textContent=soon.length===1
+   ? `Há 1 ensaio marcado para ${daysFromToday(soon[0].data_ensaio)===0?"hoje":daysFromToday(soon[0].data_ensaio)===1?"amanhã":"os próximos dias"}. Confira os detalhes abaixo.`
+   : `Há ${soon.length} ensaios nos próximos 3 dias. Confira as datas e compartilhe os avisos pelo WhatsApp.`;
+ }
+ const q=$("search").value.trim().toLowerCase(),city=$("cityFilter").value,period=$("periodFilter").value;
+ let list=events.filter(e=>{
+  const text=[e.titulo,e.responsavel,e.igreja_nome,e.endereco,e.localidade,e.codigo_localidade,e.bairro_igreja,e.cep_igreja,e.whatsapp_igreja,e.cultos_igreja,e.proximo_culto,e.rjm_igreja,e.cidades?.nome].filter(Boolean).join(" ").toLowerCase();
+  const match=text.includes(q)&&(!city||e.cidades?.nome===city);
+  if(!match)return false;
+  if(period==="upcoming")return e.data_ensaio>=todayStr&&e.status==="agendado";
+  if(period==="past")return e.data_ensaio<todayStr||e.status==="realizado";
+  return true;
+ });
+ list.sort((a,b)=>(a.data_ensaio+a.horario).localeCompare(b.data_ensaio+b.horario));
+ if(!list.length){$("eventList").innerHTML='<div class="empty"><strong>Nenhum ensaio encontrado.</strong><br>Quando um administrador cadastrar um ensaio, ele aparecerá aqui.</div>';return}
+ $("eventList").innerHTML=list.map(e=>{
+  const status=e.status==="cancelado"?'<span class="pill cancel">Cancelado</span>':e.status==="realizado"?'<span class="pill done">Realizado</span>':'<span class="pill">Agendado</span>';
+  return `<article class="event"><div class="eventhead"><div><h3>${esc(e.titulo)}</h3>${status}</div>${urgencyLabel(e.data_ensaio)}</div>
+  <div class="details"><div>📅 <span><b>${fmtDate(e.data_ensaio)}</b> às ${esc(String(e.horario).slice(0,5))}</span></div><div>👤 <span>Responsável: <b>${esc(e.responsavel)}</b></span></div><div>⛪ <span><b>${esc(e.igreja_nome||e.localidade||"Igreja / localidade")}</b>${e.codigo_localidade?" • Código: "+esc(e.codigo_localidade):""}<br><b>${esc(e.cidades?.nome||"Cidade não informada")}</b> • ${esc(e.endereco)}${e.bairro_igreja?" • "+esc(e.bairro_igreja):""}${e.cep_igreja?" • CEP "+esc(e.cep_igreja):""}</span></div>${e.proximo_culto?`<div>🕒 <span><b>Próximo culto:</b> ${esc(e.proximo_culto)}</span></div>`:""}${e.cultos_igreja?`<div>⛪ <span><b>Cultos:</b> ${esc(e.cultos_igreja)}</span></div>`:""}${e.rjm_igreja?`<div>🎼 <span><b>RJM:</b> ${esc(e.rjm_igreja)}</span></div>`:""}${e.whatsapp_igreja?`<div>📱 <span><b>WhatsApp:</b> ${esc(e.whatsapp_igreja)}</span></div>`:""}${e.foto_igreja_url?`<div><img src="${esc(e.foto_igreja_url)}" alt="Fachada da igreja" style="max-width:100%;max-height:180px;border-radius:10px;margin-top:8px"></div>`:""}${e.observacoes?`<div>ℹ️ <span>${esc(e.observacoes)}</span></div>`:""}</div>
+  <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Abrir localização ↗</button><button class="orange" onclick="shareEvent(events.find(x=>x.id==='${e.id}'))">Compartilhar WhatsApp</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div></article>`;
+ }).join("");
+}
+function dateKeyLocal(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function monthlyWeekdayDate(year,month,weekday,ordinal){
+ if(ordinal===-1){
+  const last=new Date(year,month+1,0);
+  last.setDate(last.getDate()-((last.getDay()-weekday+7)%7));
+  return last;
+ }
+ const first=new Date(year,month,1);
+ const offset=(weekday-first.getDay()+7)%7;
+ const day=1+offset+(ordinal-1)*7;
+ const result=new Date(year,month,day);
+ return result.getMonth()===month?result:null;
+}
+function buildRecurringDates(startDate,months,weekday,ordinal,interval=1){
+ const [year,month,day]=startDate.split("-").map(Number);
+ const start=new Date(year,month-1,day,12);
+ const dates=[];
+ for(let offset=0;offset<months;offset+=interval){
+  const monthDate=new Date(year,month-1+offset,1,12);
+  const occurrence=monthlyWeekdayDate(monthDate.getFullYear(),monthDate.getMonth(),weekday,ordinal);
+  if(occurrence && occurrence>=start) dates.push(dateKeyLocal(occurrence));
+ }
+ return dates;
+}
+$("repetirEnsaio").addEventListener("change",()=>{
+ 
+});
+function resetForm(){ $("eventForm").reset();$("repetirEnsaio").disabled=false;$("fotoIgrejaStatus").textContent="";$("fotoIgrejaStatus").textContent="";$("eventId").value="";$("formTitle").textContent="Cadastrar novo ensaio";$("saveBtn").textContent="Salvar ensaio";$("cancelEdit").classList.add("hidden");}
+window.editEvent=id=>{const e=events.find(x=>x.id===id);if(!e)return;$("repetirEnsaio").checked=false;$("repetirEnsaio").disabled=true;$("eventId").value=e.id;$("titulo").value=e.titulo;$("data").value=e.data_ensaio;$("hora").value=String(e.horario).slice(0,5);$("responsavel").value=e.responsavel;$("cidade").value=e.cidades?.nome||"";$("igrejaNome").value=e.igreja_nome||e.localidade||"";$("localidade").value=e.localidade||"";$("endereco").value=e.endereco;$("codigoLocalidade").value=e.codigo_localidade||"";$("bairroIgreja").value=e.bairro_igreja||"";$("cepIgreja").value=e.cep_igreja||"";$("whatsappIgreja").value=e.whatsapp_igreja||"";$("cultosIgreja").value=e.cultos_igreja||"";$("proximoCulto").value=e.proximo_culto||"";$("rjmIgreja").value=e.rjm_igreja||"";$("fotoIgrejaStatus").textContent=e.foto_igreja_url?"Já existe foto cadastrada. Selecione outra para substituir.":"";$("observacoes").value=e.observacoes||"";$("formTitle").textContent="Editar ensaio";$("saveBtn").textContent="Salvar alterações";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("adminPanel").offsetTop-10,behavior:"smooth"});};
+window.deleteEvent=async id=>{if(!confirm("Deseja realmente excluir este ensaio?"))return;const {error}=await db.from("ensaios").delete().eq("id",id);if(error)toast(error.message);else{toast("Ensaio excluído.");await loadEvents();}};
+$("eventForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();if(!isAdmin){toast("Apenas administrador pode cadastrar ensaios.");return}
+ const cityName=$("cidade").value.trim();let city=cities.find(c=>c.nome.toLowerCase()===cityName.toLowerCase());
+ if(!city){const {data,error}=await db.from("cidades").insert({nome:cityName,estado:"SE"}).select().single();if(error){toast("Não foi possível cadastrar a cidade: "+error.message);return}city=data;}
+ const payload={titulo:$("titulo").value.trim(),data_ensaio:$("data").value,horario:$("hora").value,responsavel:$("responsavel").value.trim(),cidade_id:city.id,igreja_nome:$("igrejaNome").value.trim(),localidade:$("localidade").value.trim()||null,endereco:$("endereco").value.trim(),codigo_localidade:$("codigoLocalidade").value.trim()||null,bairro_igreja:$("bairroIgreja").value.trim()||null,cep_igreja:$("cepIgreja").value.trim()||null,whatsapp_igreja:$("whatsappIgreja").value.replace(/\\D/g,"")||null,cultos_igreja:$("cultosIgreja").value.trim()||null,proximo_culto:$("proximoCulto").value.trim()||null,rjm_igreja:$("rjmIgreja").value.trim()||null,observacoes:$("observacoes").value.trim()||null,criado_por:currentUser.id,atualizado_em:new Date().toISOString()};
+ const id=$("eventId").value;
+ const photo=$("fotoIgreja").files[0];
+ if(photo){
+  if(!photo.type.startsWith("image/")){toast("Selecione uma foto válida.");return}
+  if(photo.size>5*1024*1024){toast("A foto deve ter até 5 MB.");return}
+  const clean=photo.name.toLowerCase().replace(/[^a-z0-9._-]/g,"-");
+  const path=`${crypto.randomUUID()}-${clean}`;
+  $("fotoIgrejaStatus").textContent="Enviando foto da igreja...";
+  const {error:uploadError}=await db.storage.from("fachadas").upload(path,photo,{contentType:photo.type});
+  if(uploadError){toast("Erro ao enviar foto: "+uploadError.message);return}
+  payload.foto_igreja_url=db.storage.from("fachadas").getPublicUrl(path).data.publicUrl;
+ }else if(id){
+  const existing=events.find(e=>e.id===id);
+  if(existing?.foto_igreja_url)payload.foto_igreja_url=existing.foto_igreja_url;
+ }
+ let result;
+ if(id){
+  result=await db.from("ensaios").update(payload).eq("id",id);
+ }else if($("repetirEnsaio").checked){
+  const months=Number($("recurrenceMonths").value);
+  const interval=Number($("recurrenceInterval").value);
+  const weekday=Number($("recurrenceWeekday").value);
+  const ordinal=Number($("recurrenceOrdinal").value);
+  const dates=buildRecurringDates($("data").value,months,weekday,ordinal,interval);
+  if(!dates.length){toast("Não foi encontrada uma data válida para essa repetição no período escolhido.");return}
+  const rows=dates.map(date=>({...payload,data_ensaio:date}));
+  result=await db.from("ensaios").insert(rows);
+  if(!result.error)toast(`${dates.length} ensaios cadastrados automaticamente!`);
+ }else{
+  result=await db.from("ensaios").insert(payload);
+ }
+ if(result.error){toast("Erro ao salvar: "+result.error.message);return}
+ if(id)toast("Ensaio atualizado!");
+ else if(!$("repetirEnsaio").checked)toast("Ensaio cadastrado!");
+ resetForm();await loadEvents();
+});
+$("addCityBtn").onclick=async()=>{if(!isAdmin)return;const nome=$("newCity").value.trim();if(!nome){toast("Digite o nome da cidade.");return}const {error}=await db.from("cidades").insert({nome,estado:"SE"});if(error){toast(error.message);return}$("newCity").value="";toast("Cidade adicionada.");await loadCities();};
+$("loginBtn").onclick=()=>$("loginModal").classList.remove("hidden");$("closeLogin").onclick=()=>$("loginModal").classList.add("hidden");
+$("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){toast("Não foi possível entrar: "+error.message);return}$("loginModal").classList.add("hidden");await loadProfile();await loadEvents();toast(isAdmin?"Acesso de administrador liberado.":"Login realizado, mas seu perfil não é administrador.");};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
+["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
+(async()=>{await loadProfile();await loadEvents();})();
+</script>
+</body>
+</html>
