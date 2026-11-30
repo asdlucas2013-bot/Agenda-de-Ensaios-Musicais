@@ -35,8 +35,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
   <section class="filters">
     <input id="search" placeholder="Pesquisar por ensaio, responsável ou endereço">
     <select id="cityFilter"><option value="">Todas as cidades</option></select>
-    <select id="periodFilter"><option value="upcoming">Próximos ensaios</option><option value="all">Todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
+    <select id="periodFilter"><option value="next5" selected>Próximos 5 ensaios</option><option value="month">Ensaios deste mês</option><option value="all">Ver todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
   </section>
+  <div id="listHint" class="muted" style="font-size:13px;margin:-8px 2px 12px">Mostrando os próximos 5 ensaios. Use o filtro para ver os ensaios deste mês ou consultar toda a agenda.</div>
   <section id="adminPanel" class="panel hidden">
     <div class="topline"><h3 id="formTitle">Cadastrar novo ensaio</h3><span class="pill">ADMINISTRADOR</span></div>
     <form id="eventForm">
@@ -173,15 +174,18 @@ function render(){
    : `Há ${soon.length} ensaios nos próximos 3 dias. Confira as datas e compartilhe os avisos pelo WhatsApp.`;
  }
  const q=$("search").value.trim().toLowerCase(),city=$("cityFilter").value,period=$("periodFilter").value;
+ const hints={next5:"Mostrando os próximos 5 ensaios.",month:"Mostrando os ensaios deste mês.",all:"Mostrando todos os ensaios cadastrados.",past:"Mostrando os ensaios anteriores."};$("listHint").textContent=hints[period]||hints.next5;
  let list=events.filter(e=>{
   const text=[e.titulo,e.responsavel,e.igreja_nome,e.endereco,e.localidade,e.codigo_localidade,e.bairro_igreja,e.cep_igreja,e.whatsapp_igreja,e.cultos_igreja,e.proximo_culto,e.rjm_igreja,e.cidades?.nome].filter(Boolean).join(" ").toLowerCase();
   const match=text.includes(q)&&(!city||e.cidades?.nome===city);
   if(!match)return false;
-  if(period==="upcoming")return e.data_ensaio>=todayStr&&e.status==="agendado";
+  if(period==="next5")return e.data_ensaio>=todayStr&&e.status==="agendado";
+  if(period==="month"){const now=new Date();const ym=todayStr.slice(0,7);return e.data_ensaio.startsWith(ym)&&e.status!=="cancelado";}
   if(period==="past")return e.data_ensaio<todayStr||e.status==="realizado";
   return true;
  });
  list.sort((a,b)=>(a.data_ensaio+a.horario).localeCompare(b.data_ensaio+b.horario));
+ if(period==="next5")list=list.slice(0,5);
  if(!list.length){$("eventList").innerHTML='<div class="empty"><strong>Nenhum ensaio encontrado.</strong><br>Quando um administrador cadastrar um ensaio, ele aparecerá aqui.</div>';return}
  $("eventList").innerHTML=list.map(e=>{
   const status=e.status==="cancelado"?'<span class="pill cancel">Cancelado</span>':e.status==="realizado"?'<span class="pill done">Realizado</span>':'<span class="pill">Agendado</span>';
