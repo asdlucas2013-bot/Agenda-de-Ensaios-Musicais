@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
 <body>
 <header><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
 <main class="wrap">
-  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="loginBtn">Entrar como administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
   <section class="stats">
     <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
     <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
@@ -42,7 +42,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
   <div id="listHint" class="muted" style="font-size:13px;margin:-8px 2px 12px">Mostrando os próximos 5 ensaios. Use o filtro para ver os ensaios deste mês ou consultar toda a agenda.</div>
   <section class="panel" id="suggestionPanel">
     <div class="topline"><div><h3 style="margin:0;color:var(--navy)">Enviar sugestão de ensaio</h3><div class="muted" style="font-size:13px;margin-top:5px">Envie os dados para análise. O ensaio só será publicado após aprovação.</div></div><span class="pill">PÚBLICO</span></div>
-    <form id="suggestionForm">
+    <div class="actions" style="margin-top:14px"><button type="button" class="orange" id="openSuggestionBtn">✉️ Enviar sugestão de ensaio</button></div>
+    <form id="suggestionForm" class="hidden">
       <div class="formgrid" style="margin-top:15px">
         <div class="field full"><label for="sTitulo">Nome do ensaio *</label><input id="sTitulo" required maxlength="120" placeholder="Ex.: Ensaio regional"></div>
         <div class="field"><label for="sData">Data *</label><input id="sData" type="date" required></div>
@@ -209,6 +210,7 @@ window.rejectSuggestion=async id=>{
  const {error}=await db.from("solicitacoes_ensaios").update({status:"recusado",avaliado_por:currentUser.id,avaliado_em:new Date().toISOString()}).eq("id",id);
  if(error){toast("Não foi possível recusar: "+error.message);return;}toast("Sugestão recusada.");await loadSuggestions();
 };
+$("openSuggestionBtn").onclick=()=>{const form=$("suggestionForm");const opening=form.classList.contains("hidden");form.classList.toggle("hidden");$("openSuggestionBtn").textContent=opening?"Fechar formulário":"✉️ Enviar sugestão de ensaio";if(opening)form.scrollIntoView({behavior:"smooth",block:"start"});};
 $("suggestionForm").addEventListener("submit",async ev=>{
  ev.preventDefault();const btn=$("sendSuggestionBtn");btn.disabled=true;btn.textContent="Enviando...";
  const payload={titulo:$("sTitulo").value.trim(),data_ensaio:$("sData").value,horario:$("sHora").value,responsavel:$("sResponsavel").value.trim(),whatsapp_responsavel:$("sWhatsapp").value.trim(),cidade:$("sCidade").value.trim(),igreja_nome:$("sIgreja").value.trim(),endereco:$("sEndereco").value.trim(),localidade:$("sLocalidade").value.trim()||null,codigo_localidade:$("sCodigo").value.trim()||null,bairro_igreja:$("sBairro").value.trim()||null,cep_igreja:$("sCep").value.trim()||null,observacoes:$("sObservacoes").value.trim()||null,status:"pendente"};
