@@ -40,6 +40,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
     <select id="periodFilter"><option value="next5" selected>Próximos 5 ensaios</option><option value="month">Ensaios deste mês</option><option value="all">Ver todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
   </section>
   <div id="listHint" class="muted" style="font-size:13px;margin:-8px 2px 12px">Mostrando os próximos 5 ensaios. Use o filtro para ver os ensaios deste mês ou consultar toda a agenda.</div>
+  <section class="panel" id="suggestionPanel">
+    <div class="topline"><div><h3 style="margin:0;color:var(--navy)">Enviar sugestão de ensaio</h3><div class="muted" style="font-size:13px;margin-top:5px">Envie os dados para análise. O ensaio só será publicado após aprovação.</div></div><span class="pill">PÚBLICO</span></div>
+    <form id="suggestionForm">
+      <div class="formgrid" style="margin-top:15px">
+        <div class="field full"><label for="sTitulo">Nome do ensaio *</label><input id="sTitulo" required maxlength="120" placeholder="Ex.: Ensaio regional"></div>
+        <div class="field"><label for="sData">Data *</label><input id="sData" type="date" required></div>
+        <div class="field"><label for="sHora">Horário *</label><input id="sHora" type="time" required></div>
+        <div class="field"><label for="sResponsavel">Responsável pela parte musical *</label><input id="sResponsavel" required maxlength="120" placeholder="Nome do responsável"></div>
+        <div class="field"><label for="sWhatsapp">WhatsApp do responsável *</label><input id="sWhatsapp" required maxlength="25" placeholder="DDD + número"></div>
+        <div class="field"><label for="sCidade">Cidade *</label><input id="sCidade" required maxlength="80" placeholder="Ex.: Itabaiana"></div>
+        <div class="field"><label for="sIgreja">Nome da igreja / congregação *</label><input id="sIgreja" required maxlength="150" placeholder="Nome da igreja"></div>
+        <div class="field full"><label for="sEndereco">Endereço completo *</label><input id="sEndereco" required maxlength="250" placeholder="Rua, número, bairro e ponto de referência"></div>
+        <div class="field"><label for="sLocalidade">Localidade / salão</label><input id="sLocalidade" maxlength="120"></div>
+        <div class="field"><label for="sCodigo">Código da localidade</label><input id="sCodigo" maxlength="40" placeholder="Ex.: BR-23-0203"></div>
+        <div class="field"><label for="sBairro">Bairro</label><input id="sBairro" maxlength="100"></div>
+        <div class="field"><label for="sCep">CEP</label><input id="sCep" maxlength="12" placeholder="00000-000"></div>
+        <div class="field full"><label for="sObservacoes">Observações</label><textarea id="sObservacoes" maxlength="1000" placeholder="Informações adicionais sobre o ensaio"></textarea></div>
+      </div>
+      <div class="actions"><button type="submit" class="orange" id="sendSuggestionBtn">Enviar para aprovação</button><span class="muted" style="font-size:12px;align-self:center">Não é necessário criar uma conta.</span></div>
+    </form>
+  </section>
   <section id="adminPanel" class="panel hidden">
     <div class="topline"><h3 id="formTitle">Cadastrar novo ensaio</h3><span class="pill">ADMINISTRADOR</span></div>
     <form id="eventForm">
@@ -86,6 +107,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
     <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:15px">
       <h3 style="font-size:15px">Adicionar cidade à lista</h3>
       <div class="actions"><input id="newCity" placeholder="Nome da cidade" style="max-width:300px"><button type="button" class="secondary" id="addCityBtn">Adicionar cidade</button></div>
+    </div>
+    <div class="panel" style="margin:20px 0 0;background:#fffaf1;border-color:#f1d7a7">
+      <div class="topline"><h3 style="margin:0">Ensaios aguardando aprovação</h3><span class="pill" id="suggestionCount">0 pendentes</span></div>
+      <div id="suggestionList" style="margin-top:12px"><div class="muted">Carregando solicitações...</div></div>
     </div>
   </section>
   <section id="reminderBanner" class="panel hidden" style="border-left:5px solid var(--orange);background:#fffaf1">
@@ -148,6 +173,7 @@ async function loadProfile(){
   const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;
   if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error&&data?.papel==="admin")isAdmin=true;}
   $("adminPanel").classList.toggle("hidden",!isAdmin);$("loginBtn").classList.toggle("hidden",isAdmin);$("logoutBtn").classList.toggle("hidden",!currentUser);
+  if(isAdmin) await loadSuggestions();
 }
 async function loadCities(){
  const {data,error}=await db.from("cidades").select("id,nome,estado,ativa").eq("ativa",true).order("nome");
@@ -155,6 +181,43 @@ async function loadCities(){
  cities=data||[];const opts=cities.map(c=>`<option value="${esc(c.nome)}">`).join("");$("cityOptions").innerHTML=opts;
  const selected=$("cityFilter").value;$("cityFilter").innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)} - ${esc(c.estado)}</option>`).join("");$("cityFilter").value=selected;
 }
+async function loadSuggestions(){
+ if(!isAdmin)return;
+ const box=$("suggestionList");
+ const {data,error}=await db.from("solicitacoes_ensaios").select("*").eq("status","pendente").order("criado_em",{ascending:true});
+ if(error){box.innerHTML='<div class="muted">Não foi possível carregar as sugestões. Verifique se executou o SQL de configuração.</div>';$("suggestionCount").textContent="—";return;}
+ const rows=data||[];$("suggestionCount").textContent=`${rows.length} pendente${rows.length===1?"":"s"}`;
+ if(!rows.length){box.innerHTML='<div class="empty">Nenhuma sugestão aguardando aprovação.</div>';return;}
+ box.innerHTML=rows.map(r=>`<article class="event" style="margin-bottom:10px"><div class="eventhead"><div><h3>${esc(r.titulo)}</h3><div class="muted" style="font-size:12px">Recebido em ${new Date(r.criado_em).toLocaleString("pt-BR")}</div></div><span class="pill" style="background:#fff0d8;color:#8a5700">Pendente</span></div><div class="details"><div>📅 <span><b>${fmtDate(r.data_ensaio)}</b> às ${esc(String(r.horario).slice(0,5))}</span></div><div>👤 <span>${esc(r.responsavel)} • WhatsApp: ${esc(r.whatsapp_responsavel||"Não informado")}</span></div><div>⛪ <span><b>${esc(r.igreja_nome)}</b> • ${esc(r.cidade)}<br>${esc(r.endereco)}${r.bairro_igreja?" • "+esc(r.bairro_igreja):""}</span></div>${r.observacoes?`<div>ℹ️ <span>${esc(r.observacoes)}</span></div>`:""}</div><div class="eventfoot"><button class="orange" onclick="approveSuggestion('${r.id}')">Aprovar e publicar</button><button class="danger" onclick="rejectSuggestion('${r.id}')">Recusar</button></div></article>`).join("");
+}
+window.approveSuggestion=async id=>{
+ if(!isAdmin)return;
+ const {data:r,error:readError}=await db.from("solicitacoes_ensaios").select("*").eq("id",id).single();
+ if(readError||!r){toast("Não foi possível abrir essa solicitação.");return;}
+ let city=cities.find(c=>c.nome.toLowerCase()===r.cidade.toLowerCase());
+ if(!city){const {data,error}=await db.from("cidades").insert({nome:r.cidade,estado:"SE"}).select().single();if(error){toast("Erro ao cadastrar cidade: "+error.message);return;}city=data;}
+ const payload={titulo:r.titulo,data_ensaio:r.data_ensaio,horario:r.horario,responsavel:r.responsavel,cidade_id:city.id,igreja_nome:r.igreja_nome,localidade:r.localidade||null,endereco:r.endereco,codigo_localidade:r.codigo_localidade||null,bairro_igreja:r.bairro_igreja||null,cep_igreja:r.cep_igreja||null,whatsapp_igreja:r.whatsapp_responsavel||null,observacoes:r.observacoes||null,criado_por:currentUser.id,atualizado_em:new Date().toISOString()};
+ const {error:insertError}=await db.from("ensaios").insert(payload);
+ if(insertError){toast("Erro ao publicar: "+insertError.message);return;}
+ const {error:updateError}=await db.from("solicitacoes_ensaios").update({status:"aprovado",avaliado_por:currentUser.id,avaliado_em:new Date().toISOString()}).eq("id",id);
+ if(updateError){toast("Ensaio publicado, mas não foi possível atualizar o status da solicitação: "+updateError.message);return;}
+ toast("Ensaio aprovado e publicado na agenda!");await loadEvents();await loadSuggestions();
+};
+window.rejectSuggestion=async id=>{
+ if(!isAdmin)return;
+ if(!confirm("Deseja recusar esta sugestão?"))return;
+ const {error}=await db.from("solicitacoes_ensaios").update({status:"recusado",avaliado_por:currentUser.id,avaliado_em:new Date().toISOString()}).eq("id",id);
+ if(error){toast("Não foi possível recusar: "+error.message);return;}toast("Sugestão recusada.");await loadSuggestions();
+};
+$("suggestionForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();const btn=$("sendSuggestionBtn");btn.disabled=true;btn.textContent="Enviando...";
+ const payload={titulo:$("sTitulo").value.trim(),data_ensaio:$("sData").value,horario:$("sHora").value,responsavel:$("sResponsavel").value.trim(),whatsapp_responsavel:$("sWhatsapp").value.trim(),cidade:$("sCidade").value.trim(),igreja_nome:$("sIgreja").value.trim(),endereco:$("sEndereco").value.trim(),localidade:$("sLocalidade").value.trim()||null,codigo_localidade:$("sCodigo").value.trim()||null,bairro_igreja:$("sBairro").value.trim()||null,cep_igreja:$("sCep").value.trim()||null,observacoes:$("sObservacoes").value.trim()||null,status:"pendente"};
+ const {error}=await db.from("solicitacoes_ensaios").insert(payload);
+ btn.disabled=false;btn.textContent="Enviar para aprovação";
+ if(error){toast("Não foi possível enviar. O administrador precisa configurar o formulário no Supabase.");return;}
+ $("suggestionForm").reset();toast("Sugestão enviada! Ela aparecerá na agenda após a aprovação do administrador.");
+});
+
 async function loadEvents(){
  const {data,error}=await db.from("ensaios").select("*, cidades(nome,estado)").order("data_ensaio",{ascending:true}).order("horario",{ascending:true});
  if(error){$("eventList").innerHTML='<div class="empty">Não foi possível carregar os ensaios. Confira se as tabelas e permissões foram criadas no Supabase.<br><small>'+esc(error.message)+'</small></div>';return}
