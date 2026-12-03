@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
 <body>
 <header><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
 <main class="wrap">
-  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
   <section class="stats">
     <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
     <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
@@ -109,7 +109,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
       <h3 style="font-size:15px">Adicionar cidade à lista</h3>
       <div class="actions"><input id="newCity" placeholder="Nome da cidade" style="max-width:300px"><button type="button" class="secondary" id="addCityBtn">Adicionar cidade</button></div>
     </div>
-    <div class="panel" style="margin:20px 0 0;background:#fffaf1;border-color:#f1d7a7">
+    <div class="panel" id="approvalPanel" style="margin:20px 0 0;background:#fffaf1;border-color:#f1d7a7">
       <div class="topline"><h3 style="margin:0">Ensaios aguardando aprovação</h3><span class="pill" id="suggestionCount">0 pendentes</span></div>
       <div id="suggestionList" style="margin-top:12px"><div class="muted">Carregando solicitações...</div></div>
     </div>
@@ -185,7 +185,7 @@ async function loadProfile(){
   if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
   const staff=isAdmin||isCollaborator;
   $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
-  $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);
+  $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);$("approvalsBtn").classList.toggle("hidden",!isAdmin);
   if(!isAdmin){document.querySelectorAll('#adminPanel .panel[style*="fffaf1"], #adminPanel #addCityBtn').forEach(el=>el.classList.add('hidden'));}
   if(isAdmin) await loadSuggestions();
 }
@@ -200,7 +200,7 @@ async function loadSuggestions(){
  const box=$("suggestionList");
  const {data,error}=await db.from("solicitacoes_ensaios").select("*").eq("status","pendente").order("criado_em",{ascending:true});
  if(error){box.innerHTML='<div class="muted">Não foi possível carregar as sugestões. Verifique se executou o SQL de configuração.</div>';$("suggestionCount").textContent="—";return;}
- const rows=data||[];$("suggestionCount").textContent=`${rows.length} pendente${rows.length===1?"":"s"}`;
+ const rows=data||[];$("suggestionCount").textContent=`${rows.length} pendente${rows.length===1?"":"s"}`;$("approvalBadge").textContent=rows.length;
  if(!rows.length){box.innerHTML='<div class="empty">Nenhuma sugestão aguardando aprovação.</div>';return;}
  box.innerHTML=rows.map(r=>`<article class="event" style="margin-bottom:10px"><div class="eventhead"><div><h3>${esc(r.titulo)}</h3><div class="muted" style="font-size:12px">Recebido em ${new Date(r.criado_em).toLocaleString("pt-BR")}</div></div><span class="pill" style="background:#fff0d8;color:#8a5700">Pendente</span></div><div class="details"><div>📅 <span><b>${fmtDate(r.data_ensaio)}</b> às ${esc(String(r.horario).slice(0,5))}</span></div><div>👤 <span>${esc(r.responsavel)} • WhatsApp: ${esc(r.whatsapp_responsavel||"Não informado")}</span></div><div>⛪ <span><b>${esc(r.igreja_nome)}</b> • ${esc(r.cidade)}<br>${esc(r.endereco)}${r.bairro_igreja?" • "+esc(r.bairro_igreja):""}</span></div>${r.observacoes?`<div>ℹ️ <span>${esc(r.observacoes)}</span></div>`:""}</div><div class="eventfoot"><button class="orange" onclick="approveSuggestion('${r.id}')">Aprovar e publicar</button><button class="danger" onclick="rejectSuggestion('${r.id}')">Recusar</button></div></article>`).join("");
 }
@@ -223,6 +223,7 @@ window.rejectSuggestion=async id=>{
  const {error}=await db.from("solicitacoes_ensaios").update({status:"recusado",avaliado_por:currentUser.id,avaliado_em:new Date().toISOString()}).eq("id",id);
  if(error){toast("Não foi possível recusar: "+error.message);return;}toast("Sugestão recusada.");await loadSuggestions();
 };
+$("approvalsBtn").onclick=()=>{const panel=$("approvalPanel");panel.scrollIntoView({behavior:"smooth",block:"start"});panel.style.outline="3px solid #f28a18";setTimeout(()=>panel.style.outline="",1800);loadSuggestions();};
 $("openSuggestionBtn").onclick=()=>{const form=$("suggestionForm");const opening=form.classList.contains("hidden");form.classList.toggle("hidden");$("openSuggestionBtn").textContent=opening?"Fechar formulário":"✉️ Enviar sugestão de ensaio";if(opening)form.scrollIntoView({behavior:"smooth",block:"start"});};
 $("suggestionForm").addEventListener("submit",async ev=>{
  ev.preventDefault();const btn=$("sendSuggestionBtn");btn.disabled=true;btn.textContent="Enviando...";
