@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
 <body>
 <header><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
 <main class="wrap">
-  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
   <section class="stats">
     <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
     <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
@@ -114,6 +114,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
       <div id="suggestionList" style="margin-top:12px"><div class="muted">Carregando solicitações...</div></div>
     </div>
   </section>
+  <section id="reportsPanel" class="panel hidden">
+    <div class="topline"><h3>Relatórios da agenda</h3><button type="button" class="secondary" onclick="window.print()">Imprimir relatório</button></div>
+    <div class="formgrid">
+      <div class="field"><label for="reportMonth">Mês</label><input id="reportMonth" type="month"></div>
+      <div class="field"><label for="reportCity">Cidade</label><select id="reportCity"><option value="">Todas as cidades</option></select></div>
+    </div>
+    <div id="reportSummary" class="muted">Selecione um mês para consultar os ensaios.</div>
+    <div id="reportResults" class="grid" style="margin-top:12px"></div>
+  </section>
+  <section id="auditPanel" class="panel hidden"><div class="topline"><h3>Histórico de alterações</h3><button type="button" class="secondary" id="reloadAudit">Atualizar histórico</button></div><div id="auditList" class="muted">Carregando histórico...</div></section>
   <section id="reminderBanner" class="panel hidden" style="border-left:5px solid var(--orange);background:#fffaf1">
     <div style="display:flex;gap:12px;align-items:flex-start">
       <div style="font-size:25px">🔔</div>
@@ -131,7 +141,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
 const SUPABASE_URL = "https://mkepamdmiwpuebharjuq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hhbDom6zoQkJ3VS1YtnKww_WHlm8pSc";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let currentUser = null, isAdmin = false, events = [], cities = [];
+let currentUser = null, isAdmin = false, isCollaborator = false, events = [], cities = [];
 const $ = id => document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4200)}
 function localDate(d){const x=new Date(d);return new Intl.DateTimeFormat("pt-BR",{dateStyle:"long"}).format(x)}
@@ -172,14 +182,17 @@ function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
 async function loadProfile(){
   const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;
-  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error&&data?.papel==="admin")isAdmin=true;}
-  $("adminPanel").classList.toggle("hidden",!isAdmin);$("loginBtn").classList.toggle("hidden",isAdmin);$("logoutBtn").classList.toggle("hidden",!currentUser);
+  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
+  const staff=isAdmin||isCollaborator;
+  $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
+  $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);
+  if(!isAdmin){document.querySelectorAll('#adminPanel .panel[style*="fffaf1"], #adminPanel #addCityBtn').forEach(el=>el.classList.add('hidden'));}
   if(isAdmin) await loadSuggestions();
 }
 async function loadCities(){
  const {data,error}=await db.from("cidades").select("id,nome,estado,ativa").eq("ativa",true).order("nome");
  if(error){toast("Erro ao carregar cidades: "+error.message);return}
- cities=data||[];const opts=cities.map(c=>`<option value="${esc(c.nome)}">`).join("");$("cityOptions").innerHTML=opts;
+ cities=data||[];const reportCity=$("reportCity");if(reportCity)reportCity.innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join("");const opts=cities.map(c=>`<option value="${esc(c.nome)}">`).join("");$("cityOptions").innerHTML=opts;
  const selected=$("cityFilter").value;$("cityFilter").innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)} - ${esc(c.estado)}</option>`).join("");$("cityFilter").value=selected;
 }
 async function loadSuggestions(){
@@ -223,7 +236,7 @@ $("suggestionForm").addEventListener("submit",async ev=>{
 async function loadEvents(){
  const {data,error}=await db.from("ensaios").select("*, cidades(nome,estado)").order("data_ensaio",{ascending:true}).order("horario",{ascending:true});
  if(error){$("eventList").innerHTML='<div class="empty">Não foi possível carregar os ensaios. Confira se as tabelas e permissões foram criadas no Supabase.<br><small>'+esc(error.message)+'</small></div>';return}
- events=data||[];render();await loadCities();
+ events=data||[];render();await loadCities();showDueNotifications();
 }
 
 function render(){
@@ -288,13 +301,16 @@ $("repetirEnsaio").addEventListener("change",()=>{
 });
 function resetForm(){ $("eventForm").reset();$("repetirEnsaio").disabled=false;$("fotoIgrejaStatus").textContent="";$("fotoIgrejaStatus").textContent="";$("eventId").value="";$("formTitle").textContent="Cadastrar novo ensaio";$("saveBtn").textContent="Salvar ensaio";$("cancelEdit").classList.add("hidden");}
 window.editEvent=id=>{const e=events.find(x=>x.id===id);if(!e)return;$("repetirEnsaio").checked=false;$("repetirEnsaio").disabled=true;$("eventId").value=e.id;$("titulo").value=e.titulo;$("data").value=e.data_ensaio;$("hora").value=String(e.horario).slice(0,5);$("responsavel").value=e.responsavel;$("cidade").value=e.cidades?.nome||"";$("igrejaNome").value=e.igreja_nome||e.localidade||"";$("localidade").value=e.localidade||"";$("endereco").value=e.endereco;$("codigoLocalidade").value=e.codigo_localidade||"";$("bairroIgreja").value=e.bairro_igreja||"";$("cepIgreja").value=e.cep_igreja||"";$("whatsappIgreja").value=e.whatsapp_igreja||"";$("cultosIgreja").value=e.cultos_igreja||"";$("proximoCulto").value=e.proximo_culto||"";$("rjmIgreja").value=e.rjm_igreja||"";$("fotoIgrejaStatus").textContent=e.foto_igreja_url?"Já existe foto cadastrada. Selecione outra para substituir.":"";$("observacoes").value=e.observacoes||"";$("formTitle").textContent="Editar ensaio";$("saveBtn").textContent="Salvar alterações";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("adminPanel").offsetTop-10,behavior:"smooth"});};
-window.deleteEvent=async id=>{if(!confirm("Deseja realmente excluir este ensaio?"))return;const {error}=await db.from("ensaios").delete().eq("id",id);if(error)toast(error.message);else{toast("Ensaio excluído.");await loadEvents();}};
+window.deleteEvent=async id=>{if(!isAdmin)return;if(!confirm("Deseja realmente excluir este ensaio?"))return;const e=events.find(x=>x.id===id);const {error}=await db.from("ensaios").delete().eq("id",id);if(error)toast(error.message);else{toast("Ensaio excluído.");await writeAudit("exclusão",e?.titulo||id);await loadEvents();}};
 $("eventForm").addEventListener("submit",async ev=>{
  ev.preventDefault();if(!isAdmin){toast("Apenas administrador pode cadastrar ensaios.");return}
  const cityName=$("cidade").value.trim();let city=cities.find(c=>c.nome.toLowerCase()===cityName.toLowerCase());
  if(!city){const {data,error}=await db.from("cidades").insert({nome:cityName,estado:"SE"}).select().single();if(error){toast("Não foi possível cadastrar a cidade: "+error.message);return}city=data;}
  const payload={titulo:$("titulo").value.trim(),data_ensaio:$("data").value,horario:$("hora").value,responsavel:$("responsavel").value.trim(),cidade_id:city.id,igreja_nome:$("igrejaNome").value.trim(),localidade:$("localidade").value.trim()||null,endereco:$("endereco").value.trim(),codigo_localidade:$("codigoLocalidade").value.trim()||null,bairro_igreja:$("bairroIgreja").value.trim()||null,cep_igreja:$("cepIgreja").value.trim()||null,whatsapp_igreja:$("whatsappIgreja").value.replace(/\\D/g,"")||null,cultos_igreja:$("cultosIgreja").value.trim()||null,proximo_culto:$("proximoCulto").value.trim()||null,rjm_igreja:$("rjmIgreja").value.trim()||null,observacoes:$("observacoes").value.trim()||null,criado_por:currentUser.id,atualizado_em:new Date().toISOString()};
  const id=$("eventId").value;
+ // Impede duplicidade para mesma igreja, data e horário.
+ const duplicate=events.find(e=>e.id!==id && e.data_ensaio===$("data").value && String(e.horario).slice(0,5)===$("hora").value && (e.igreja_nome||"").trim().toLowerCase()===$("igrejaNome").value.trim().toLowerCase());
+ if(duplicate){toast("Atenção: já existe ensaio para esta igreja, data e horário.");return;}
  const photo=$("fotoIgreja").files[0];
  if(photo){
   if(!photo.type.startsWith("image/")){toast("Selecione uma foto válida.");return}
@@ -326,8 +342,8 @@ $("eventForm").addEventListener("submit",async ev=>{
   result=await db.from("ensaios").insert(payload);
  }
  if(result.error){toast("Erro ao salvar: "+result.error.message);return}
- if(id)toast("Ensaio atualizado!");
- else if(!$("repetirEnsaio").checked)toast("Ensaio cadastrado!");
+ if(id){toast("Ensaio atualizado!");await writeAudit("edição",payload.titulo);}
+ else if(!$("repetirEnsaio").checked){toast("Ensaio cadastrado!");await writeAudit("cadastro",payload.titulo);}
  resetForm();await loadEvents();
 });
 $("addCityBtn").onclick=async()=>{if(!isAdmin)return;const nome=$("newCity").value.trim();if(!nome){toast("Digite o nome da cidade.");return}const {error}=await db.from("cidades").insert({nome,estado:"SE"});if(error){toast(error.message);return}$("newCity").value="";toast("Cidade adicionada.");await loadCities();};
@@ -336,6 +352,14 @@ $("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.au
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
 (async()=>{await loadProfile();await loadEvents();})();
+
+async function writeAudit(acao,descricao){try{await db.from("agenda_historico").insert({usuario_id:currentUser?.id||null,acao,descricao});}catch(e){console.warn("Histórico não configurado",e);}}
+async function loadAudit(){if(!isAdmin)return;const {data,error}=await db.from("agenda_historico").select("*, perfis(nome)").order("criado_em",{ascending:false}).limit(100);const box=$("auditList");if(error){box.textContent="Execute o SQL complementar para habilitar o histórico.";return;}box.innerHTML=(data||[]).map(r=>`<div style="padding:9px;border-bottom:1px solid var(--line)"><b>${esc(r.acao)}</b> — ${esc(r.descricao||"")}<br><small class="muted">${esc(r.perfis?.nome||"Usuário")} • ${new Date(r.criado_em).toLocaleString("pt-BR")}</small></div>`).join("")||"Nenhuma alteração registrada.";}
+function buildReport(){const month=$("reportMonth").value,city=$("reportCity").value;const rows=events.filter(e=>(!month||e.data_ensaio.startsWith(month))&&(!city||e.cidades?.nome===city));$("reportSummary").textContent=`${rows.length} ensaio(s) encontrado(s)${month?" em "+month:""}${city?" • "+city:""}.`;$("reportResults").innerHTML=rows.sort((a,b)=>(a.data_ensaio+a.horario).localeCompare(b.data_ensaio+b.horario)).map(e=>`<article class="event"><h3>${esc(e.titulo)}</h3><div class="details"><div>📅 ${fmtDate(e.data_ensaio)} às ${esc(String(e.horario).slice(0,5))}</div><div>⛪ ${esc(e.igreja_nome||"")} • ${esc(e.cidades?.nome||"")}</div><div>👤 ${esc(e.responsavel||"")}</div></div></article>`).join("")||'<div class="empty">Nenhum ensaio encontrado.</div>';}
+$("reportsBtn").onclick=()=>{$("reportsPanel").classList.toggle("hidden");buildReport();};$("reportMonth").addEventListener("change",buildReport);$("reportCity").addEventListener("change",buildReport);
+$("auditBtn").onclick=()=>{$("auditPanel").classList.toggle("hidden");loadAudit();};$("reloadAudit").onclick=loadAudit;
+$("notifyBtn").onclick=async()=>{if(!("Notification" in window)){toast("Este navegador não oferece notificações.");return;}const permission=await Notification.requestPermission();if(permission==="granted"){toast("Lembretes ativados neste dispositivo.");showDueNotifications();}else toast("Permissão de notificações não concedida.");};
+function showDueNotifications(){if(!isSecureContext||!("Notification" in window)||Notification.permission!=="granted")return;const key="agenda-notify-"+todayKey();if(localStorage.getItem(key))return;const due=events.filter(e=>e.status==="agendado"&&daysFromToday(e.data_ensaio)>=0&&daysFromToday(e.data_ensaio)<=1);if(due.length){new Notification("Agenda de Ensaios Musicais",{body:due.map(e=>`${e.titulo} — ${e.data_ensaio===todayKey()?"Hoje":"Amanhã"} às ${String(e.horario).slice(0,5)}`).join("\n")});localStorage.setItem(key,"1");}}
 </script>
 <script>
 if ('serviceWorker' in navigator) {
