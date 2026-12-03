@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
 <body>
 <header><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
 <main class="wrap">
-  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
   <section class="stats">
     <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
     <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
@@ -114,6 +114,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
       <div id="suggestionList" style="margin-top:12px"><div class="muted">Carregando solicitações...</div></div>
     </div>
   </section>
+  <section id="usersPanel" class="panel hidden">
+    <div class="topline"><h3>Gerenciar usuários</h3><button type="button" class="secondary" id="reloadUsersBtn">Atualizar lista</button></div>
+    <p class="muted" style="font-size:13px">Cadastre colaboradores e administradores. A criação é feita com segurança pelo Supabase; a chave administrativa nunca fica no navegador.</p>
+    <form id="userForm">
+      <div class="formgrid">
+        <div class="field"><label for="newUserName">Nome completo *</label><input id="newUserName" required maxlength="120"></div>
+        <div class="field"><label for="newUserEmail">E-mail *</label><input id="newUserEmail" type="email" required></div>
+        <div class="field"><label for="newUserPassword">Senha inicial *</label><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password"><small class="muted">Mínimo de 8 caracteres. Oriente o usuário a trocar a senha depois.</small></div>
+        <div class="field"><label for="newUserRole">Tipo de acesso</label><select id="newUserRole"><option value="colaborador">Colaborador</option><option value="admin">Administrador</option></select></div>
+      </div>
+      <div class="actions"><button type="submit" class="orange" id="createUserBtn">Cadastrar usuário</button></div>
+    </form>
+    <h3 style="font-size:16px;margin-top:22px">Usuários cadastrados</h3><div id="usersList" class="muted">Carregando usuários...</div>
+  </section>
   <section id="reportsPanel" class="panel hidden">
     <div class="topline"><h3>Relatórios da agenda</h3><button type="button" class="secondary" onclick="window.print()">Imprimir relatório</button></div>
     <div class="formgrid">
@@ -187,7 +201,8 @@ async function loadProfile(){
   $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
   $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);$("approvalsBtn").classList.toggle("hidden",!isAdmin);
   if(!isAdmin){document.querySelectorAll('#adminPanel .panel[style*="fffaf1"], #adminPanel #addCityBtn').forEach(el=>el.classList.add('hidden'));}
-  if(isAdmin) await loadSuggestions();
+  $("usersBtn").classList.toggle("hidden",!isAdmin);
+  if(isAdmin){ await loadSuggestions(); }
 }
 async function loadCities(){
  const {data,error}=await db.from("cidades").select("id,nome,estado,ativa").eq("ativa",true).order("nome");
@@ -361,6 +376,29 @@ $("reportsBtn").onclick=()=>{$("reportsPanel").classList.toggle("hidden");buildR
 $("auditBtn").onclick=()=>{$("auditPanel").classList.toggle("hidden");loadAudit();};$("reloadAudit").onclick=loadAudit;
 $("notifyBtn").onclick=async()=>{if(!("Notification" in window)){toast("Este navegador não oferece notificações.");return;}const permission=await Notification.requestPermission();if(permission==="granted"){toast("Lembretes ativados neste dispositivo.");showDueNotifications();}else toast("Permissão de notificações não concedida.");};
 function showDueNotifications(){if(!isSecureContext||!("Notification" in window)||Notification.permission!=="granted")return;const key="agenda-notify-"+todayKey();if(localStorage.getItem(key))return;const due=events.filter(e=>e.status==="agendado"&&daysFromToday(e.data_ensaio)>=0&&daysFromToday(e.data_ensaio)<=1);if(due.length){new Notification("Agenda de Ensaios Musicais",{body:due.map(e=>`${e.titulo} — ${e.data_ensaio===todayKey()?"Hoje":"Amanhã"} às ${String(e.horario).slice(0,5)}`).join("\n")});localStorage.setItem(key,"1");}}
+
+// Gerenciamento seguro de usuários via Supabase Edge Function
+async function callUserAdmin(action,payload={}){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session) throw new Error("Sua sessão expirou. Entre novamente.");
+ const {data,error}=await db.functions.invoke("admin-users",{body:{action,...payload},headers:{Authorization:`Bearer ${session.access_token}`}});
+ if(error) throw new Error(error.message||"Falha ao acessar o serviço de usuários");
+ if(data?.error) throw new Error(data.error);
+ return data;
+}
+async function loadUsers(){
+ if(!isAdmin)return;
+ const box=$("usersList");box.textContent="Carregando usuários...";
+ try{const data=await callUserAdmin("list");const users=data.users||[];
+ box.innerHTML=users.map(u=>`<article class="event" style="margin:8px 0"><div class="eventhead"><div><b>${esc(u.nome||u.email)}</b><div class="muted" style="font-size:12px">${esc(u.email)} • ${esc(u.papel||"sem perfil")}</div></div><span class="pill ${u.bloqueado?"cancel":""}">${u.bloqueado?"Inativo":"Ativo"}</span></div><div class="eventfoot"><button class="secondary" onclick="changeUserRole('${u.id}','${u.papel==='admin'?'colaborador':'admin'}')">Tornar ${u.papel==='admin'?'colaborador':'administrador'}</button><button class="${u.bloqueado?'orange':'danger'}" onclick="toggleUserBlock('${u.id}',${!u.bloqueado})">${u.bloqueado?'Reativar':'Bloquear'}</button></div></article>`).join("")||'<div class="empty">Nenhum usuário encontrado.</div>';
+ }catch(e){box.textContent="Não foi possível carregar os usuários: "+e.message;}
+}
+window.changeUserRole=async(id,papel)=>{if(!isAdmin)return;if(!confirm(`Alterar o acesso deste usuário para ${papel}?`))return;try{await callUserAdmin("role",{user_id:id,papel});toast("Permissão atualizada.");await loadUsers();}catch(e){toast(e.message);}};
+window.toggleUserBlock=async(id,bloqueado)=>{if(!isAdmin)return;if(id===currentUser.id&&bloqueado){toast("Você não pode bloquear sua própria conta.");return;}if(!confirm(bloqueado?"Bloquear este usuário?":"Reativar este usuário?"))return;try{await callUserAdmin("status",{user_id:id,bloqueado});toast(bloqueado?"Usuário bloqueado.":"Usuário reativado.");await loadUsers();}catch(e){toast(e.message);}};
+$("usersBtn").onclick=()=>{$("usersPanel").classList.toggle("hidden");if(!$("usersPanel").classList.contains("hidden"))loadUsers();};
+$("reloadUsersBtn").onclick=loadUsers;
+$("userForm").onsubmit=async ev=>{ev.preventDefault();if(!isAdmin)return;const btn=$("createUserBtn");btn.disabled=true;try{await callUserAdmin("create",{nome:$("newUserName").value.trim(),email:$("newUserEmail").value.trim(),password:$("newUserPassword").value,papel:$("newUserRole").value});$("userForm").reset();toast("Usuário cadastrado com sucesso.");await loadUsers();}catch(e){toast("Não foi possível cadastrar: "+e.message);}finally{btn.disabled=false;}};
+
 </script>
 <script>
 if ('serviceWorker' in navigator) {
