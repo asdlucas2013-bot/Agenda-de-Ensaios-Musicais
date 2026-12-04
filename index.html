@@ -379,10 +379,22 @@ function showDueNotifications(){if(!isSecureContext||!("Notification" in window)
 
 // Gerenciamento seguro de usuários via Supabase Edge Function
 async function callUserAdmin(action,payload={}){
- const {data:{session}}=await db.auth.getSession();
- if(!session) throw new Error("Sua sessão expirou. Entre novamente.");
- const {data,error}=await db.functions.invoke("admin-users",{body:{action,...payload},headers:{Authorization:`Bearer ${session.access_token}`}});
- if(error) throw new Error(error.message||"Falha ao acessar o serviço de usuários");
+ let {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError) throw new Error("Não foi possível verificar sua sessão: "+sessionError.message);
+ if(!session) throw new Error("Sua sessão expirou. Entre novamente como administrador.");
+ // Envia explicitamente o JWT do usuário, separado da chave pública do projeto.
+ const response=await fetch(`${SUPABASE_URL}/functions/v1/admin-users`,{
+   method:"POST",
+   headers:{
+     "Content-Type":"application/json",
+     "apikey":SUPABASE_PUBLISHABLE_KEY,
+     "Authorization":`Bearer ${session.access_token}`
+   },
+   body:JSON.stringify({action,...payload})
+ });
+ let data={};
+ try{data=await response.json();}catch(_){data={};}
+ if(!response.ok) throw new Error(data.error||data.message||`Falha ao acessar o serviço de usuários (HTTP ${response.status}).`);
  if(data?.error) throw new Error(data.error);
  return data;
 }
