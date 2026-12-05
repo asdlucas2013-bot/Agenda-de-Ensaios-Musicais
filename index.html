@@ -63,8 +63,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
     </form>
   </section>
   <section id="adminPanel" class="panel hidden">
-    <div class="topline"><h3 id="formTitle">Cadastrar novo ensaio</h3><span class="pill">ADMINISTRADOR</span></div>
-    <form id="eventForm">
+    <div class="topline"><div><h3 style="margin:0">Área de cadastro</h3><div class="muted" style="font-size:13px;margin-top:5px" id="staffRoleText">Cadastro de ensaios</div></div><span class="pill" id="staffRoleBadge">COLABORADOR</span></div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="orange" id="toggleEventFormBtn">＋ Cadastrar novo ensaio</button></div>
+    <form id="eventForm" class="hidden">
       <input type="hidden" id="eventId">
       <div class="formgrid">
         <div class="field full"><label for="titulo">Nome do ensaio *</label><input id="titulo" required placeholder="Ex.: Ensaio regional"></div>
@@ -195,12 +196,16 @@ function fmtDate(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
 async function loadProfile(){
-  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;
+  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;isCollaborator=false;
   if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
   const staff=isAdmin||isCollaborator;
   $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
+  $("staffRoleBadge").textContent=isAdmin?"ADMINISTRADOR":"COLABORADOR";
+  $("staffRoleText").textContent=isAdmin?"Acesso completo para gerenciar a agenda.":"Você pode cadastrar novos ensaios. Edições e exclusões são exclusivas do administrador.";
+  $("toggleEventFormBtn").classList.toggle("hidden",!staff);
   $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);$("approvalsBtn").classList.toggle("hidden",!isAdmin);
-  if(!isAdmin){document.querySelectorAll('#adminPanel .panel[style*="fffaf1"], #adminPanel #addCityBtn').forEach(el=>el.classList.add('hidden'));}
+  $("approvalPanel").classList.toggle("hidden",!isAdmin);
+  if(!isAdmin){document.querySelectorAll('#adminPanel #addCityBtn, #adminPanel #newCity').forEach(el=>el.classList.add('hidden'));}
   $("usersBtn").classList.toggle("hidden",!isAdmin);
   if(isAdmin){ await loadSuggestions(); }
 }
@@ -315,15 +320,19 @@ function buildRecurringDates(startDate,months,weekday,ordinal,interval=1){
 $("repetirEnsaio").addEventListener("change",()=>{
  
 });
-function resetForm(){ $("eventForm").reset();$("repetirEnsaio").disabled=false;$("fotoIgrejaStatus").textContent="";$("fotoIgrejaStatus").textContent="";$("eventId").value="";$("formTitle").textContent="Cadastrar novo ensaio";$("saveBtn").textContent="Salvar ensaio";$("cancelEdit").classList.add("hidden");}
-window.editEvent=id=>{const e=events.find(x=>x.id===id);if(!e)return;$("repetirEnsaio").checked=false;$("repetirEnsaio").disabled=true;$("eventId").value=e.id;$("titulo").value=e.titulo;$("data").value=e.data_ensaio;$("hora").value=String(e.horario).slice(0,5);$("responsavel").value=e.responsavel;$("cidade").value=e.cidades?.nome||"";$("igrejaNome").value=e.igreja_nome||e.localidade||"";$("localidade").value=e.localidade||"";$("endereco").value=e.endereco;$("codigoLocalidade").value=e.codigo_localidade||"";$("bairroIgreja").value=e.bairro_igreja||"";$("cepIgreja").value=e.cep_igreja||"";$("whatsappIgreja").value=e.whatsapp_igreja||"";$("cultosIgreja").value=e.cultos_igreja||"";$("proximoCulto").value=e.proximo_culto||"";$("rjmIgreja").value=e.rjm_igreja||"";$("fotoIgrejaStatus").textContent=e.foto_igreja_url?"Já existe foto cadastrada. Selecione outra para substituir.":"";$("observacoes").value=e.observacoes||"";$("formTitle").textContent="Editar ensaio";$("saveBtn").textContent="Salvar alterações";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("adminPanel").offsetTop-10,behavior:"smooth"});};
+function resetForm(){ $("eventForm").reset();$("eventForm").classList.add("hidden");$("toggleEventFormBtn").textContent="＋ Cadastrar novo ensaio";$("repetirEnsaio").disabled=false;$("fotoIgrejaStatus").textContent="";$("eventId").value="";$("formTitle").textContent="Cadastrar novo ensaio";$("saveBtn").textContent="Salvar ensaio";$("cancelEdit").classList.add("hidden");}
+window.editEvent=id=>{if(!isAdmin)return;const e=events.find(x=>x.id===id);if(!e)return;$("eventForm").classList.remove("hidden");$("toggleEventFormBtn").textContent="Fechar formulário";$("repetirEnsaio").checked=false;$("repetirEnsaio").disabled=true;$("eventId").value=e.id;$("titulo").value=e.titulo;$("data").value=e.data_ensaio;$("hora").value=String(e.horario).slice(0,5);$("responsavel").value=e.responsavel;$("cidade").value=e.cidades?.nome||"";$("igrejaNome").value=e.igreja_nome||e.localidade||"";$("localidade").value=e.localidade||"";$("endereco").value=e.endereco;$("codigoLocalidade").value=e.codigo_localidade||"";$("bairroIgreja").value=e.bairro_igreja||"";$("cepIgreja").value=e.cep_igreja||"";$("whatsappIgreja").value=e.whatsapp_igreja||"";$("cultosIgreja").value=e.cultos_igreja||"";$("proximoCulto").value=e.proximo_culto||"";$("rjmIgreja").value=e.rjm_igreja||"";$("fotoIgrejaStatus").textContent=e.foto_igreja_url?"Já existe foto cadastrada. Selecione outra para substituir.":"";$("observacoes").value=e.observacoes||"";$("formTitle").textContent="Editar ensaio";$("saveBtn").textContent="Salvar alterações";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("adminPanel").offsetTop-10,behavior:"smooth"});};
 window.deleteEvent=async id=>{if(!isAdmin)return;if(!confirm("Deseja realmente excluir este ensaio?"))return;const e=events.find(x=>x.id===id);const {error}=await db.from("ensaios").delete().eq("id",id);if(error)toast(error.message);else{toast("Ensaio excluído.");await writeAudit("exclusão",e?.titulo||id);await loadEvents();}};
 $("eventForm").addEventListener("submit",async ev=>{
- ev.preventDefault();if(!isAdmin){toast("Apenas administrador pode cadastrar ensaios.");return}
- const cityName=$("cidade").value.trim();let city=cities.find(c=>c.nome.toLowerCase()===cityName.toLowerCase());
- if(!city){const {data,error}=await db.from("cidades").insert({nome:cityName,estado:"SE"}).select().single();if(error){toast("Não foi possível cadastrar a cidade: "+error.message);return}city=data;}
- const payload={titulo:$("titulo").value.trim(),data_ensaio:$("data").value,horario:$("hora").value,responsavel:$("responsavel").value.trim(),cidade_id:city.id,igreja_nome:$("igrejaNome").value.trim(),localidade:$("localidade").value.trim()||null,endereco:$("endereco").value.trim(),codigo_localidade:$("codigoLocalidade").value.trim()||null,bairro_igreja:$("bairroIgreja").value.trim()||null,cep_igreja:$("cepIgreja").value.trim()||null,whatsapp_igreja:$("whatsappIgreja").value.replace(/\\D/g,"")||null,cultos_igreja:$("cultosIgreja").value.trim()||null,proximo_culto:$("proximoCulto").value.trim()||null,rjm_igreja:$("rjmIgreja").value.trim()||null,observacoes:$("observacoes").value.trim()||null,criado_por:currentUser.id,atualizado_em:new Date().toISOString()};
+ ev.preventDefault();if(!isAdmin&&!isCollaborator){toast("Entre com uma conta autorizada para cadastrar ensaios.");return}
  const id=$("eventId").value;
+ if(id&&!isAdmin){toast("Somente o administrador pode editar ensaios.");return}
+ const cityName=$("cidade").value.trim();let city=cities.find(c=>c.nome.toLowerCase()===cityName.toLowerCase());
+ if(!city){
+   if(!isAdmin){toast("Essa cidade ainda não está cadastrada. Peça ao administrador para adicioná-la à lista.");return;}
+   const {data,error}=await db.from("cidades").insert({nome:cityName,estado:"SE"}).select().single();if(error){toast("Não foi possível cadastrar a cidade: "+error.message);return}city=data;
+ }
+ const payload={titulo:$("titulo").value.trim(),data_ensaio:$("data").value,horario:$("hora").value,responsavel:$("responsavel").value.trim(),cidade_id:city.id,igreja_nome:$("igrejaNome").value.trim(),localidade:$("localidade").value.trim()||null,endereco:$("endereco").value.trim(),codigo_localidade:$("codigoLocalidade").value.trim()||null,bairro_igreja:$("bairroIgreja").value.trim()||null,cep_igreja:$("cepIgreja").value.trim()||null,whatsapp_igreja:$("whatsappIgreja").value.replace(/\\D/g,"")||null,cultos_igreja:$("cultosIgreja").value.trim()||null,proximo_culto:$("proximoCulto").value.trim()||null,rjm_igreja:$("rjmIgreja").value.trim()||null,observacoes:$("observacoes").value.trim()||null,criado_por:currentUser.id,atualizado_em:new Date().toISOString()};
  // Impede duplicidade para mesma igreja, data e horário.
  const duplicate=events.find(e=>e.id!==id && e.data_ensaio===$("data").value && String(e.horario).slice(0,5)===$("hora").value && (e.igreja_nome||"").trim().toLowerCase()===$("igrejaNome").value.trim().toLowerCase());
  if(duplicate){toast("Atenção: já existe ensaio para esta igreja, data e horário.");return;}
@@ -362,9 +371,10 @@ $("eventForm").addEventListener("submit",async ev=>{
  else if(!$("repetirEnsaio").checked){toast("Ensaio cadastrado!");await writeAudit("cadastro",payload.titulo);}
  resetForm();await loadEvents();
 });
+$("toggleEventFormBtn").onclick=()=>{const opening=$("eventForm").classList.contains("hidden");$("eventForm").classList.toggle("hidden");$("toggleEventFormBtn").textContent=opening?"Fechar formulário":"＋ Cadastrar novo ensaio";if(opening){$("formTitle").textContent="Cadastrar novo ensaio";$("eventForm").scrollIntoView({behavior:"smooth",block:"start"});}};
 $("addCityBtn").onclick=async()=>{if(!isAdmin)return;const nome=$("newCity").value.trim();if(!nome){toast("Digite o nome da cidade.");return}const {error}=await db.from("cidades").insert({nome,estado:"SE"});if(error){toast(error.message);return}$("newCity").value="";toast("Cidade adicionada.");await loadCities();};
 $("loginBtn").onclick=()=>$("loginModal").classList.remove("hidden");$("closeLogin").onclick=()=>$("loginModal").classList.add("hidden");
-$("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){toast("Não foi possível entrar: "+error.message);return}$("loginModal").classList.add("hidden");await loadProfile();await loadEvents();toast(isAdmin?"Acesso de administrador liberado.":"Login realizado, mas seu perfil não é administrador.");};
+$("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){toast("Não foi possível entrar: "+error.message);return}$("loginModal").classList.add("hidden");await loadProfile();await loadEvents();toast(isAdmin?"Acesso de administrador liberado.":isCollaborator?"Acesso de colaborador liberado.":"Login realizado, mas seu perfil não tem permissão.");};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
 (async()=>{await loadProfile();await loadEvents();})();
