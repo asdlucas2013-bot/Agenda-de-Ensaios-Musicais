@@ -92,6 +92,26 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .event-detail-body .eventfoot{margin-top:14px;padding-top:13px}
 @media(max-width:700px){.event{border-radius:19px}.event-detail-banner{padding:13px 15px}.event-detail-body{padding:11px 15px 14px}.event-info-row{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:9px 0}.event-info-icon{width:36px;height:36px;font-size:17px}.event-info-value{font-size:14px}.event-photo{max-height:200px}}
 
+
+/* Painel inicial atualizado para leitura rápida no celular */
+.home-highlights{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 14px}
+.highlight-card{min-width:0;border:1px solid #d8e7f5;border-radius:20px;padding:18px;background:linear-gradient(145deg,#fff,#f6fbff);box-shadow:0 7px 22px #123b6410}
+.highlight-card.next-card{background:linear-gradient(145deg,#eaf5ff,#dceeff);border-color:#b9d9f6}
+.highlight-heading{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.highlight-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e6f1fb;color:#104c7b;font-size:25px;font-weight:800}
+.next-card .highlight-icon{background:#fff;color:#1267a3}
+.highlight-heading strong{display:block;color:#12395f;font-size:18px;letter-spacing:-.02em}
+.highlight-heading small{display:block;color:#63758b;font-size:12px;margin-top:3px;text-transform:capitalize}
+.highlight-message{font-size:16px;line-height:1.45;font-weight:700;color:#18334f}
+.today-card .highlight-message{background:#e8f7ef;border-radius:12px;padding:13px;color:#24583e;font-weight:600}
+.highlight-meta{font-size:13px;color:#52677e;margin-top:7px;line-height:1.4}
+.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.quick-action{min-height:105px;border:1px solid #dce7f2;border-radius:18px;background:#fff;color:#12395f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800;box-shadow:0 5px 16px #123b640c}
+.quick-action span:first-child{font-size:27px;line-height:1}
+.quick-action.primary{background:linear-gradient(145deg,#0b477d,#126eaa);color:#fff;border-color:#0b477d}
+@media(max-width:700px){.home-highlights{grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.highlight-card{padding:12px;border-radius:15px}.highlight-heading{gap:7px;margin-bottom:10px}.highlight-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:20px}.highlight-heading strong{font-size:14px}.highlight-heading small{font-size:10px}.highlight-message{font-size:13px}.today-card .highlight-message{padding:9px;font-size:12px}.highlight-meta{font-size:11px}.quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0}.quick-action{min-height:78px;border-radius:13px;padding:8px 3px;font-size:10px;gap:6px}.quick-action span:first-child{font-size:21px}}
+@media(max-width:380px){.home-highlights{grid-template-columns:1fr}.quick-action{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -101,9 +121,19 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <main class="wrap">
   <section id="profileBar" aria-live="polite"><div class="profile-avatar" id="profileAvatar">U</div><div class="profile-copy"><strong id="profileName">Usuário</strong><span id="profileRole">Acesso conectado</span></div><div class="profile-actions"><button type="button" class="secondary" id="profileSettingsBtn" title="Configurações da conta">⚙️ Conta</button><button type="button" class="danger hidden" id="profileLogoutBtn">Sair</button></div></section>
   <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <section class="home-highlights" aria-label="Resumo dos ensaios">
+    <article class="highlight-card today-card"><div class="highlight-heading"><span class="highlight-icon">▦</span><div><strong>Ensaios do dia</strong><small id="todayDateLabel"></small></div></div><div class="highlight-message" id="todayHighlight">Carregando agenda...</div></article>
+    <article class="highlight-card next-card"><div class="highlight-heading"><span class="highlight-icon">♫</span><div><strong>Próximo ensaio</strong><small id="nextHighlightDate">Consultando agenda</small></div></div><div class="highlight-message" id="nextHighlight">Carregando próximo ensaio...</div><div class="highlight-meta" id="nextHighlightMeta"></div></article>
+  </section>
   <section class="stats">
     <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
     <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
+  </section>
+  <section class="quick-actions" aria-label="Acesso rápido">
+    <button type="button" class="quick-action primary" id="quickNewEvent"><span>＋</span><span>Novo ensaio</span></button>
+    <a class="quick-action" href="#calendarPanel"><span>▦</span><span>Agenda</span></a>
+    <a class="quick-action" href="#eventList"><span>☷</span><span>Lista</span></a>
+    <button type="button" class="quick-action" id="quickReports"><span>▥</span><span>Relatórios</span></button>
   </section>
   <section class="panel" id="calendarPanel">
     <div class="calendar-head"><div><h3 style="margin:0 0 4px">Calendário de ensaios</h3><div class="muted" style="font-size:12px">Toque em um dia destacado para consultar os ensaios.</div></div><div class="actions"><button type="button" class="secondary" id="calendarPrev">‹ Anterior</button><span class="calendar-title" id="calendarMonthLabel"></span><button type="button" class="secondary" id="calendarNext">Próximo ›</button></div></div>
@@ -402,8 +432,22 @@ window.openChurchPhoto=(src)=>{if(!src)return;const img=$("churchPhotoLarge");im
 window.closeChurchPhoto=()=>{$("churchPhotoViewer").classList.add("hidden");$("churchPhotoLarge").src="";document.body.style.overflow="";};
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("churchPhotoViewer").classList.contains("hidden"))closeChurchPhoto();});
 
+function renderHomeHighlights(){
+ const today=todayKey();
+ const todayEvents=events.filter(e=>e.data_ensaio===today&&e.status==="agendado").sort((a,b)=>String(a.horario).localeCompare(String(b.horario)));
+ const upcoming=events.filter(e=>e.data_ensaio>=today&&e.status==="agendado").sort((a,b)=>(a.data_ensaio+String(a.horario)).localeCompare(b.data_ensaio+String(b.horario)));
+ $("todayDateLabel").textContent=new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"2-digit",month:"long"}).format(new Date(today+"T12:00:00"));
+ $("todayHighlight").textContent=todayEvents.length?`${todayEvents.length} ${todayEvents.length===1?"ensaio agendado":"ensaios agendados"} para hoje.`:"Nenhum ensaio agendado para hoje.";
+ const next=upcoming[0];
+ if(!next){$("nextHighlightDate").textContent="Nenhum compromisso futuro";$("nextHighlight").textContent="Ainda não há ensaios agendados.";$("nextHighlightMeta").textContent="";return;}
+ const dayLabel=next.data_ensaio===today?"Hoje":daysFromToday(next.data_ensaio)===1?"Amanhã":fmtDate(next.data_ensaio);
+ $("nextHighlightDate").textContent=`${dayLabel} • ${String(next.horario||"").slice(0,5)}`;
+ $("nextHighlight").textContent=next.titulo||"Ensaio musical";
+ $("nextHighlightMeta").textContent=[next.cidades?.nome,next.igreja_nome||next.localidade].filter(Boolean).join(" • ");
+}
 function render(){
  const todayStr=todayKey();
+ renderHomeHighlights();
  const upcoming=events.filter(e=>e.data_ensaio>=todayStr&&e.status==="agendado");
  $("todayCount").textContent=upcoming.filter(e=>e.data_ensaio===todayStr).length;
  $("next8Count").textContent=upcoming.filter(e=>{const days=daysFromToday(e.data_ensaio);return days>=1&&days<=8;}).length;
@@ -577,6 +621,14 @@ $("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toa
 $("profileLogoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
 $("profileSettingsBtn").onclick=()=>{if(!currentUser){$("loginModal").classList.remove("hidden");return;}toast(isAdmin?"Conta de administrador conectada.":isCollaborator?"Conta de colaborador conectada.":"Conta conectada.");};
 document.querySelectorAll("#bottomNav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#bottomNav a").forEach(x=>x.classList.remove("active"));a.classList.add("active");}));
+$("quickNewEvent")?.addEventListener("click",()=>{
+ if(isAdmin||isCollaborator){$("adminPanel").classList.remove("hidden");$("toggleEventFormBtn")?.click();$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+ else {$("loginBtn")?.click();toast("Entre na área do administrador para cadastrar um ensaio.");}
+});
+$("quickReports")?.addEventListener("click",()=>{
+ if(isAdmin){$("reportsBtn")?.click();$("reportsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});}
+ else {toast("Os relatórios ficam disponíveis para a equipe administrativa.");$("loginBtn")?.click();}
+});
 const hideAppSplash=()=>{$("appSplash")?.classList.add("hide");};
  window.addEventListener("load",()=>setTimeout(hideAppSplash,450),{once:true});
  setTimeout(hideAppSplash,5000);
