@@ -55,11 +55,29 @@ input,select,textarea{border:1px solid #d5dfeb;border-radius:11px;padding:12px 1
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 
 
-/* Identidade final: splash, navegação e perfil */
-#appSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(145deg,#082b50,#126fa8);color:#fff;transition:opacity .45s ease,visibility .45s ease}
+/* Tela de abertura animada com a logo original */
+#appSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#0d5590 0%,#07366a 42%,#041d3d 100%);color:#fff;transition:opacity .5s ease,visibility .5s ease}
+#appSplash:before,#appSplash:after{content:"";position:absolute;left:-18%;width:136%;height:24%;border:2px solid #168fe0;border-color:#168fe0 transparent transparent transparent;border-radius:50%;transform:rotate(-9deg);opacity:.55;pointer-events:none}
+#appSplash:before{top:5%;box-shadow:0 -8px 24px #168fe055;animation:splashWave 3.2s ease-in-out infinite alternate}
+#appSplash:after{bottom:-2%;transform:rotate(171deg);opacity:.35;animation:splashWave 3.8s ease-in-out infinite alternate-reverse}
 #appSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-inner{text-align:center;padding:28px;animation:splashIn .65s ease both}.splash-logo{width:116px;height:116px;object-fit:contain;border-radius:28px;padding:9px;background:#ffffff16;border:1px solid #ffffff38;box-shadow:0 15px 35px #00172e55}.splash-inner h2{font-size:23px;line-height:1.2;margin:20px 0 6px;color:#fff}.splash-inner p{margin:0;color:#d9edff;font-size:13px;letter-spacing:.04em}.splash-line{height:3px;width:52px;background:#f2a23a;border-radius:5px;margin:22px auto 0}
-@keyframes splashIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.splash-inner{position:relative;z-index:1;text-align:center;padding:28px;display:flex;flex-direction:column;align-items:center;animation:splashRise .75s cubic-bezier(.2,.8,.2,1) both}
+.splash-mark{position:relative;width:190px;height:190px;display:grid;place-items:center;margin-bottom:22px}
+.splash-mark:before{content:"";position:absolute;inset:4px;border:3px solid transparent;border-top-color:#70eaff;border-right-color:#16b9f1;border-radius:50%;filter:drop-shadow(0 0 9px #19bfff);animation:splashOrbit 1.8s ease-out both}
+.splash-mark:after{content:"";position:absolute;inset:15px;border:1px solid #6bdcff66;border-radius:50%;box-shadow:0 0 32px #17a8ff45,inset 0 0 22px #17a8ff22;animation:splashPulse 1.6s ease-in-out infinite}
+.splash-logo{position:relative;z-index:2;width:154px;height:154px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 10px 25px #00152c88);animation:logoPop .8s .12s cubic-bezier(.2,.85,.25,1.25) both}
+.splash-inner h2{font-size:clamp(23px,6vw,30px);line-height:1.16;letter-spacing:-.025em;margin:0 0 9px;color:#fff;text-shadow:0 3px 18px #001a3d88;animation:splashText .7s .55s both}
+.splash-inner p{margin:0;color:#c9eaff;font-size:12px;font-weight:700;letter-spacing:.18em;animation:splashText .7s .72s both}
+.splash-line{height:4px;width:0;background:linear-gradient(90deg,#14a9ec,#8cecff);border-radius:8px;margin:21px auto 0;box-shadow:0 0 14px #18baff99;animation:splashLine .65s .85s ease-out forwards}
+@keyframes splashRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes logoPop{0%{opacity:0;transform:scale(.72) rotate(-8deg)}70%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes splashOrbit{0%{transform:rotate(-110deg);opacity:0}25%{opacity:1}100%{transform:rotate(250deg);opacity:1}}
+@keyframes splashPulse{0%,100%{transform:scale(.94);opacity:.45}50%{transform:scale(1.05);opacity:.9}}
+@keyframes splashText{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashLine{to{width:112px}}
+@keyframes splashWave{from{translate:-2% 0}to{translate:2% 8px}}
+@media(max-width:480px){.splash-mark{width:166px;height:166px}.splash-logo{width:134px;height:134px}.splash-inner{padding:22px}}
+@media(prefers-reduced-motion:reduce){.splash-inner,.splash-logo,.splash-mark:before,.splash-mark:after,.splash-inner h2,.splash-inner p,.splash-line,#appSplash:before,#appSplash:after{animation:none!important}.splash-line{width:112px}}
 #profileBar{display:none;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 14px;margin:0 0 16px;box-shadow:0 5px 18px #123b640b}
 #profileBar.visible{display:flex}.profile-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:linear-gradient(145deg,#0c477b,#1685c0);color:white;display:grid;place-items:center;font-weight:900;font-size:17px}.profile-copy{min-width:0;flex:1}.profile-copy strong{display:block;color:var(--navy);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-copy span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.profile-actions{display:flex;gap:6px;align-items:center}.profile-actions button{padding:8px 10px;font-size:12px}
 #bottomNav{display:none;position:fixed;z-index:50;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border:1px solid #dce6f0;border-radius:20px;box-shadow:0 10px 35px #092d5230;padding:7px;grid-template-columns:repeat(4,1fr);gap:4px}
@@ -89,7 +107,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
 <body>
-<div id="appSplash" aria-label="Carregando Agenda de Ensaios Musicais"><div class="splash-inner"><img class="splash-logo" src="./logo-agenda.png" alt=""><h2>Agenda de Ensaios<br>Musicais</h2><p>ITABAIANA E REGIÃO</p><div class="splash-line"></div></div></div>
+<div id="appSplash" role="status" aria-label="Carregando Agenda de Ensaios Musicais"><div class="splash-inner"><div class="splash-mark"><img class="splash-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"></div><h2>Agenda de Ensaios<br>Musicais</h2><p>ITABAIANA E REGIÃO</p><div class="splash-line"></div></div></div>
 <header id="home"><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
 <main class="wrap">
   <section id="profileBar" aria-live="polite"><div class="profile-avatar" id="profileAvatar">U</div><div class="profile-copy"><strong id="profileName">Usuário</strong><span id="profileRole">Acesso conectado</span></div><div class="profile-actions"><button type="button" class="secondary" id="profileSettingsBtn" title="Configurações da conta">⚙️ Conta</button><button type="button" class="danger hidden" id="profileLogoutBtn">Sair</button></div></section>
@@ -515,7 +533,7 @@ $("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toa
 $("profileLogoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
 $("profileSettingsBtn").onclick=()=>{if(!currentUser){$("loginModal").classList.remove("hidden");return;}toast(isAdmin?"Conta de administrador conectada.":isCollaborator?"Conta de colaborador conectada.":"Conta conectada.");};
 document.querySelectorAll("#bottomNav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#bottomNav a").forEach(x=>x.classList.remove("active"));a.classList.add("active");}));
-setTimeout(()=>$("appSplash")?.classList.add("hide"),1250);
+setTimeout(()=>$("appSplash")?.classList.add("hide"),2300);
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
 (async()=>{await loadProfile();await loadEvents();})();
 
