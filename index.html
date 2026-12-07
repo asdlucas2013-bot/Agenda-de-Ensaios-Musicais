@@ -112,15 +112,105 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:700px){.home-highlights{grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.highlight-card{padding:12px;border-radius:15px}.highlight-heading{gap:7px;margin-bottom:10px}.highlight-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:20px}.highlight-heading strong{font-size:14px}.highlight-heading small{font-size:10px}.highlight-message{font-size:13px}.today-card .highlight-message{padding:9px;font-size:12px}.highlight-meta{font-size:11px}.quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0}.quick-action{min-height:78px;border-radius:13px;padding:8px 3px;font-size:10px;gap:6px}.quick-action span:first-child{font-size:21px}}
 @media(max-width:380px){.home-highlights{grid-template-columns:1fr}.quick-action{font-size:9px}}
 
+
+/* ===== Identidade visual aprovada: azul-marinho, dourado e branco ===== */
+:root{--navy:#061f43;--blue:#0b3766;--teal:#c99a37;--orange:#d9a43d;--bg:#f4f6fb;--ink:#111d35;--line:#dce3ef}
+body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);color:#111d35}
+.premium-header{padding:22px max(18px,calc((100% - 1160px)/2));background:radial-gradient(circle at 85% 15%,#1c477a 0,transparent 32%),linear-gradient(120deg,#041a38,#082d59 58%,#0b3766);border-bottom:5px solid #d7a43e;box-shadow:0 10px 30px #061f4330}
+.premium-header-inner{max-width:1160px;margin:auto}.premium-header .brand{gap:17px;min-height:94px}
+.premium-header .brand-logo{width:82px;height:82px;padding:5px;border:1px solid #d9b45e88;background:#ffffff12;border-radius:18px}
+.premium-header .brand h1{font-family:Georgia,serif;font-size:clamp(23px,4vw,36px);color:#fff;letter-spacing:-.025em}
+.premium-header .brand p{color:#e7d6ae;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.brand-kicker{font-size:10px;letter-spacing:.2em;color:#e2bd69;font-weight:800;margin-bottom:5px}
+.music-mark{margin-left:auto;color:#e5b84f;font-family:Georgia,serif;font-size:72px;line-height:1;text-shadow:0 2px 18px #d9a43d55}
+.wrap{max-width:1160px;margin:22px auto;padding:0 20px}
+.welcome-panel{display:flex;align-items:center;gap:18px;padding:20px 22px;margin:8px 0 18px;border-radius:20px;background:linear-gradient(110deg,#fff 0%,#f8faff 68%,#edf2fb 100%);border:1px solid #e2e7f0;box-shadow:0 8px 24px #061f4310;position:relative;overflow:hidden}
+.welcome-panel:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #d6b05d55;border-radius:50%;right:-65px;top:-100px;box-shadow:0 0 0 24px #d6b05d12,0 0 0 48px #d6b05d0c}
+.welcome-symbol{width:64px;height:64px;flex:0 0 64px;border-radius:18px;background:linear-gradient(145deg,#e7bd62,#b77d20);color:#fff;display:grid;place-items:center;font-size:36px;box-shadow:0 6px 15px #a8782433}
+.welcome-panel h2{font-family:Georgia,serif;font-style:italic;font-size:clamp(25px,4vw,36px);margin:0 0 4px;color:#0a2348}
+.welcome-panel p{margin:0;color:#26344c;font-size:15px;line-height:1.4}
+.home-highlights{gap:14px;margin:0 0 18px}
+.highlight-card{border-radius:18px;border:1px solid #dce3ef;background:#fff;box-shadow:0 6px 20px #071e4010;padding:17px}
+.highlight-card.next-card{background:linear-gradient(145deg,#fff,#fff8e9);border-color:#e6c77f}
+.highlight-heading{border-radius:12px;margin:-17px -17px 14px;padding:12px 15px;background:linear-gradient(110deg,#06234a,#0b4274);color:white}
+.next-card .highlight-heading{background:linear-gradient(110deg,#e4b34e,#f4d68f);color:#17213a}
+.highlight-heading strong,.highlight-heading small{color:inherit}
+.highlight-icon{background:#ffffff18;color:#f2c65f}.next-card .highlight-icon{background:#ffffff80;color:#17213a}
+.highlight-message{color:#14213b;font-size:15px}
+.highlight-meta{color:#6b7280}
+.stats{margin:0 0 18px}.stat{border-radius:15px}
+.quick-actions{gap:11px}.quick-action{background:linear-gradient(145deg,#08264e,#061c3c)!important;color:#fff!important;border:1px solid #d5a441!important;border-bottom:3px solid #d5a441!important;border-radius:17px!important;box-shadow:0 6px 14px #071e4020!important}
+.quick-action span:first-child{color:#f2c65f}
+.filters{border-radius:16px;box-shadow:0 5px 18px #071e400d}
+.church-gallery-section{margin:18px 0 22px;padding:17px;border-radius:21px;background:linear-gradient(115deg,#fff,#f4f7fc);border:1px solid #dce4ef;box-shadow:0 7px 22px #071e4010}
+.gallery-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.gallery-eyebrow{font-size:10px;letter-spacing:.17em;font-weight:900;color:#ad7c27}
+.gallery-heading h3{font-family:Georgia,serif;font-size:24px;color:#0a2348;margin:3px 0 0}
+.gallery-heading h3 span{font-family:inherit;font-size:15px;font-weight:500;color:#59667a}
+.gallery-pin{font-size:34px;color:#c4922f}
+.gallery-search-row{display:flex;gap:10px;align-items:center;padding:11px 13px;margin-bottom:13px;border:1px solid #dbe3ee;border-radius:12px;background:#f9fbfe;color:#526178;font-size:12px}
+.gallery-search-row span:first-child{font-size:25px;color:#0a2348}
+.church-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.church-tile{position:relative;overflow:hidden;border:1px solid #dce3ef;border-radius:15px;background:#fff;box-shadow:0 4px 12px #061f430d}
+.church-tile>img,.church-placeholder{display:block;width:100%;height:132px;object-fit:cover;background:linear-gradient(135deg,#e5edf7,#f8f9fc)}
+.church-placeholder{display:grid;place-content:center;text-align:center;color:#9a762e;gap:3px}.church-placeholder span{font-size:40px}.church-placeholder small{font-size:10px;color:#758197}
+.church-tile-copy{display:grid;gap:3px;padding:10px 42px 11px 11px}
+.church-tile-copy strong{font-size:13px;color:#0b2a51;line-height:1.25}
+.church-tile-copy span{font-size:11px;color:#68778b}
+.church-map-link{position:absolute;right:8px;bottom:9px;width:30px;height:30px;padding:0;border-radius:50%;background:#f6e4b7;color:#6c4b12;font-size:19px}
+.gallery-more{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:13px;border:1px solid #d2a044;background:linear-gradient(110deg,#e4b34e,#f2d18a);color:#17213a;border-radius:12px;font-weight:900}
+.gallery-more span{font-size:22px}
+#bottomNav{grid-template-columns:repeat(5,1fr);background:linear-gradient(120deg,#041a38,#082d59);border:1px solid #d6a33e;border-radius:23px;padding:8px;box-shadow:0 10px 34px #041a3850}
+#bottomNav a{color:#e3e8f1;font-size:10px;padding:8px 2px}
+#bottomNav a span:first-child{font-size:22px;color:#fff}
+#bottomNav a.active{background:#ffffff15;color:#f2c65f}
+#bottomNav a.active span:first-child{color:#f2c65f}
+#bottomNav a[data-nav="adminPanel"]{ }
+@media(max-width:700px){
+ .premium-header{padding:17px 17px 19px}.premium-header .brand{gap:12px;min-height:74px}
+ .premium-header .brand-logo{width:62px;height:62px;border-radius:14px}
+ .premium-header .brand h1{font-size:22px;line-height:1.12}.premium-header .brand p{font-size:10px;margin-top:5px}
+ .brand-kicker{font-size:8px;letter-spacing:.12em}.music-mark{font-size:48px}
+ .wrap{padding:0 13px;margin:15px auto}
+ .welcome-panel{padding:16px 15px;gap:13px;border-radius:17px}
+ .welcome-symbol{width:52px;height:52px;flex-basis:52px;font-size:30px;border-radius:15px}
+ .welcome-panel h2{font-size:27px}.welcome-panel p{font-size:13px}
+ .home-highlights{gap:9px}.highlight-card{padding:12px;border-radius:16px}
+ .highlight-heading{margin:-12px -12px 11px;padding:10px;border-radius:11px;gap:7px}
+ .highlight-heading strong{font-size:14px}.highlight-heading small{font-size:10px}
+ .highlight-icon{width:32px;height:32px;flex-basis:32px;font-size:20px}
+ .highlight-message{font-size:13px;line-height:1.35}.highlight-meta{font-size:11px}
+ .church-gallery-section{padding:13px;border-radius:17px}
+ .gallery-heading h3{font-size:21px}.gallery-search-row{font-size:11px}
+ .church-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .church-tile>img,.church-placeholder{height:105px}
+ #bottomNav{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));gap:2px}
+ #bottomNav a{font-size:9px;padding:7px 1px}
+ #bottomNav a span:first-child{font-size:20px}
+}
+@media(min-width:701px){#bottomNav{display:none}}
+
 </style>
 </head>
 <body>
 <div id="churchPhotoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Foto da igreja" onclick="if(event.target===this)closeChurchPhoto()"><button type="button" aria-label="Fechar foto" onclick="closeChurchPhoto()">×</button><img id="churchPhotoLarge" src="" alt="Foto da igreja ou congregação" decoding="async"></div>
 <div id="appSplash" aria-label="Carregando Agenda de Ensaios Musicais"><div class="splash-inner"><img class="splash-logo" src="./logo-agenda.png" alt="Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'"><h2>Agenda de Ensaios<br>Musicais</h2><p>ITABAIANA E REGIÃO</p><div class="splash-line"></div></div></div>
-<header id="home"><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e Região • Consulte datas, responsáveis e endereços</p></div></div></header>
+<header id="home" class="premium-header">
+  <div class="premium-header-inner">
+    <div class="brand">
+      <img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'">
+      <div><div class="brand-kicker">♫ ORGANIZAÇÃO • COMUNHÃO • PREPARO</div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e Região</p></div>
+      <div class="music-mark" aria-hidden="true">𝄞</div>
+    </div>
+  </div>
+</header>
 <main class="wrap">
   <section id="profileBar" aria-live="polite"><div class="profile-avatar" id="profileAvatar">U</div><div class="profile-copy"><strong id="profileName">Usuário</strong><span id="profileRole">Acesso conectado</span></div><div class="profile-actions"><button type="button" class="secondary" id="profileSettingsBtn" title="Configurações da conta">⚙️ Conta</button><button type="button" class="danger hidden" id="profileLogoutBtn">Sair</button></div></section>
   <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <section class="welcome-panel" aria-label="Boas-vindas">
+    <div class="welcome-symbol" aria-hidden="true">♫</div>
+    <div><h2>Bem-vindo!</h2><p>Organização, comunhão e preparo<br class="desktop-only"> para o serviço de Deus.</p></div>
+  </section>
   <section class="home-highlights" aria-label="Resumo dos ensaios">
     <article class="highlight-card today-card"><div class="highlight-heading"><span class="highlight-icon">▦</span><div><strong>Ensaios do dia</strong><small id="todayDateLabel"></small></div></div><div class="highlight-message" id="todayHighlight">Carregando agenda...</div></article>
     <article class="highlight-card next-card"><div class="highlight-heading"><span class="highlight-icon">♫</span><div><strong>Próximo ensaio</strong><small id="nextHighlightDate">Consultando agenda</small></div></div><div class="highlight-message" id="nextHighlight">Carregando próximo ensaio...</div><div class="highlight-meta" id="nextHighlightMeta"></div></article>
@@ -148,6 +238,12 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <select id="periodFilter"><option value="next5" selected>Próximos 5 ensaios</option><option value="month">Ensaios deste mês</option><option value="all">Ver todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
   </section>
   <div id="listHint" class="muted" style="font-size:13px;margin:-8px 2px 12px">Mostrando os próximos 5 ensaios. Use o filtro para ver os ensaios deste mês ou consultar toda a agenda.</div>
+  <section class="church-gallery-section" id="churchGallerySection" aria-label="Galeria de igrejas">
+    <div class="gallery-heading"><div><span class="gallery-eyebrow">CONHEÇA AS LOCALIDADES</span><h3>Localidades <span>(Igrejas)</span></h3></div><span class="gallery-pin" aria-hidden="true">⌖</span></div>
+    <div class="gallery-search-row"><span aria-hidden="true">⌕</span><span>Pesquise uma igreja, congregação ou cidade usando o campo de busca acima.</span></div>
+    <div id="churchGallery" class="church-gallery"><div class="gallery-empty">As igrejas cadastradas aparecerão aqui.</div></div>
+    <button type="button" class="gallery-more" id="galleryMoreBtn">Ver igrejas <span>›</span></button>
+  </section>
   <section class="panel" id="suggestionPanel">
     <div class="topline"><div><h3 style="margin:0;color:var(--navy)">Enviar sugestão de ensaio</h3><div class="muted" style="font-size:13px;margin-top:5px">Envie os dados para análise. O ensaio só será publicado após aprovação.</div></div><span class="pill">PÚBLICO</span></div>
     <div class="actions" style="margin-top:14px"><button type="button" class="orange" id="openSuggestionBtn">✉️ Enviar sugestão de ensaio</button></div>
@@ -256,7 +352,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <section id="eventList" class="grid"><div class="empty">Carregando agenda...</div></section>
 </main>
 
-<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Calendário</span></a><a href="#eventList" data-nav="eventList"><span>♫</span><span>Ensaios</span></a><a href="#adminPanel" data-nav="adminPanel" id="navAdmin"><span>⚙</span><span>Admin</span></a></nav>
+<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Ensaios</span></a><a href="#churchGallerySection" data-nav="churchGallerySection"><span>♧</span><span>Igrejas</span></a><a href="#reportsPanel" data-nav="reportsPanel" id="navReports"><span>▥</span><span>Resumo</span></a><a href="#adminPanel" data-nav="adminPanel" id="navAdmin"><span>⚙</span><span>Config.</span></a></nav>
 <footer>Agenda de Ensaios Musicais • Itabaiana e Região</footer>
 <div id="loginModal" class="modal hidden"><div class="modalbox"><h3>Acesso do administrador</h3><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">Entrar</button><button type="button" class="secondary" id="closeLogin">Cancelar</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">O acesso é feito com o usuário criado no Supabase.</p></div></div>
 <div id="toast"></div>
@@ -422,7 +518,11 @@ $("suggestionForm").addEventListener("submit",async ev=>{
  $("suggestionForm").reset();toast("Sugestão enviada! Ela aparecerá na agenda após a aprovação do administrador.");
 });
 
-async function loadEvents(){
+async $("galleryMoreBtn")?.addEventListener("click",()=>{
+ $("periodFilter").value="all"; $("search").focus(); render();
+ $("eventList").scrollIntoView({behavior:"smooth",block:"start"});
+});
+function loadEvents(){
  const {data,error}=await db.from("ensaios").select("*, cidades(nome,estado)").order("data_ensaio",{ascending:true}).order("horario",{ascending:true});
  if(error){$("eventList").innerHTML='<div class="empty">Não foi possível carregar os ensaios. Confira se as tabelas e permissões foram criadas no Supabase.<br><small>'+esc(error.message)+'</small></div>';return}
  events=data||[];render();renderCalendar();await loadCities();showDueNotifications();
@@ -445,9 +545,31 @@ function renderHomeHighlights(){
  $("nextHighlight").textContent=next.titulo||"Ensaio musical";
  $("nextHighlightMeta").textContent=[next.cidades?.nome,next.igreja_nome||next.localidade].filter(Boolean).join(" • ");
 }
+function renderChurchGallery(){
+ const root=$("churchGallery"); if(!root)return;
+ const q=($("search")?.value||"").trim().toLowerCase();
+ const unique=new Map();
+ events.filter(e=>e.status!=="cancelado").forEach(e=>{
+  const name=(e.igreja_nome||e.localidade||"Igreja / congregação").trim();
+  const city=e.cidades?.nome||"Cidade não informada";
+  const key=(name+"|"+city).toLowerCase();
+  if(!unique.has(key))unique.set(key,{name,city,photo:e.foto_igreja_url||"",address:e.endereco||"",event:e});
+ });
+ let items=[...unique.values()].filter(x=>(x.name+" "+x.city+" "+x.address).toLowerCase().includes(q));
+ items.sort((a,b)=>(a.city+a.name).localeCompare(b.city+b.name,"pt-BR"));
+ const shown=items.slice(0,6);
+ if(!shown.length){root.innerHTML='<div class="gallery-empty">Nenhuma igreja encontrada com essa pesquisa.</div>';return;}
+ root.innerHTML=shown.map(x=>`<article class="church-tile">
+   ${x.photo?`<img src="${esc(x.photo)}" alt="Foto de ${esc(x.name)}" loading="lazy" onerror="this.remove()">`:`<div class="church-placeholder"><span>♧</span><small>Foto não cadastrada</small></div>`}
+   <div class="church-tile-copy"><strong>${esc(x.name)}</strong><span>${esc(x.city)}</span></div>
+   <button type="button" class="church-map-link" onclick='window.open(${JSON.stringify(mapUrl(x.event))},"_blank","noopener")' aria-label="Ver ${esc(x.name)} no mapa">⌖</button>
+  </article>`).join("");
+ $("galleryMoreBtn").textContent=items.length>6?`Ver todas as ${items.length} igrejas ›`:"Ver igrejas ›";
+}
 function render(){
  const todayStr=todayKey();
  renderHomeHighlights();
+ renderChurchGallery();
  const upcoming=events.filter(e=>e.data_ensaio>=todayStr&&e.status==="agendado");
  $("todayCount").textContent=upcoming.filter(e=>e.data_ensaio===todayStr).length;
  $("next8Count").textContent=upcoming.filter(e=>{const days=daysFromToday(e.data_ensaio);return days>=1&&days<=8;}).length;
