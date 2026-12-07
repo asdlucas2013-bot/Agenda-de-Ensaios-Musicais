@@ -96,8 +96,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 </head>
 <body>
 <div id="churchPhotoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Foto da igreja" onclick="if(event.target===this)closeChurchPhoto()"><button type="button" aria-label="Fechar foto" onclick="closeChurchPhoto()">×</button><img id="churchPhotoLarge" src="" alt="Foto da igreja ou congregação" decoding="async"></div>
-<div id="appSplash" aria-label="Carregando Agenda de Ensaios Musicais"><div class="splash-inner"><img class="splash-logo" src="./logo-agenda.png" alt="" decoding="async" fetchpriority="high"><h2>Agenda de Ensaios<br>Musicais</h2><p>ITABAIANA E REGIÃO</p><div class="splash-line"></div></div></div>
-<header id="home"><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais" decoding="async" fetchpriority="high"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e Região • Consulte datas, responsáveis e endereços</p></div></div></header>
+<div id="appSplash" aria-label="Carregando Agenda de Ensaios Musicais"><div class="splash-inner"><img class="splash-logo" src="./logo-agenda.png" alt="Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'"><h2>Agenda de Ensaios<br>Musicais</h2><p>ITABAIANA E REGIÃO</p><div class="splash-line"></div></div></div>
+<header id="home"><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e Região • Consulte datas, responsáveis e endereços</p></div></div></header>
 <main class="wrap">
   <section id="profileBar" aria-live="polite"><div class="profile-avatar" id="profileAvatar">U</div><div class="profile-copy"><strong id="profileName">Usuário</strong><span id="profileRole">Acesso conectado</span></div><div class="profile-actions"><button type="button" class="secondary" id="profileSettingsBtn" title="Configurações da conta">⚙️ Conta</button><button type="button" class="danger hidden" id="profileLogoutBtn">Sair</button></div></section>
   <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
@@ -577,7 +577,9 @@ $("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toa
 $("profileLogoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
 $("profileSettingsBtn").onclick=()=>{if(!currentUser){$("loginModal").classList.remove("hidden");return;}toast(isAdmin?"Conta de administrador conectada.":isCollaborator?"Conta de colaborador conectada.":"Conta conectada.");};
 document.querySelectorAll("#bottomNav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#bottomNav a").forEach(x=>x.classList.remove("active"));a.classList.add("active");}));
-setTimeout(()=>$("appSplash")?.classList.add("hide"),1250);
+const hideAppSplash=()=>{$("appSplash")?.classList.add("hide");};
+ window.addEventListener("load",()=>setTimeout(hideAppSplash,450),{once:true});
+ setTimeout(hideAppSplash,5000);
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
 (async()=>{await loadProfile();await loadEvents();})();
 
