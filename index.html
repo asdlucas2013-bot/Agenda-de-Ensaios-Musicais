@@ -142,9 +142,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <div class="muted" id="calendarSelection" style="font-size:13px;margin-top:12px">Selecione um dia com ensaio para ver os detalhes na lista abaixo.</div>
     <div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="calendarClear">Limpar seleção</button></div>
   </section>
-  <section class="filters">
-    <input id="search" placeholder="Pesquisar por ensaio, responsável ou endereço">
-    <select id="cityFilter"><option value="">Todas as cidades</option></select>
+  <section class="filters" aria-label="Pesquisar e filtrar ensaios">
+    <input id="search" type="search" aria-label="Pesquisar por igreja, congregação, cidade, responsável ou endereço" placeholder="🔎 Pesquisar igreja, congregação, cidade ou endereço...">
+    <select id="cityFilter" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select>
     <select id="periodFilter"><option value="next5" selected>Próximos 5 ensaios</option><option value="month">Ensaios deste mês</option><option value="all">Ver todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
   </section>
   <div id="listHint" class="muted" style="font-size:13px;margin:-8px 2px 12px">Mostrando os próximos 5 ensaios. Use o filtro para ver os ensaios deste mês ou consultar toda a agenda.</div>
