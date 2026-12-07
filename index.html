@@ -488,7 +488,7 @@ function render(){
     ${address?`<div class="event-info-row"><div class="event-info-icon">📍</div><div><span class="event-info-label">Endereço</span><span class="event-info-value">${esc(address)}</span></div></div>`:""}
     <div class="event-extra">${e.proximo_culto?`<span>🕒 Próximo culto: ${esc(e.proximo_culto)}</span>`:""}${e.cultos_igreja?`<span>⛪ Cultos: ${esc(e.cultos_igreja)}</span>`:""}${e.rjm_igreja?`<span>🎼 RJM: ${esc(e.rjm_igreja)}</span>`:""}${e.whatsapp_igreja?`<span>📱 WhatsApp: ${esc(e.whatsapp_igreja)}</span>`:""}</div>
     ${e.observacoes?`<div class="event-info-sub" style="margin-top:12px">ℹ️ ${esc(e.observacoes)}</div>`:""}
-    <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Abrir localização ↗</button><button class="orange" onclick="shareEvent(events.find(x=>x.id==='${e.id}'))">Gerar cartão e compartilhar</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div>
+    <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Ver localização no mapa ↗</button><button class="orange" onclick="shareEvent(events.find(x=>x.id==='${e.id}'))">Compartilhar pelo WhatsApp</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div>
    </div></article>`;
  }).join("");
 }
