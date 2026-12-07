@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#083b70">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agenda Musical">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -51,12 +54,46 @@ input,select,textarea{border:1px solid #d5dfeb;border-radius:11px;padding:12px 1
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 
+
+/* Identidade final: splash, navegação e perfil */
+#appSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(145deg,#082b50,#126fa8);color:#fff;transition:opacity .45s ease,visibility .45s ease}
+#appSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{text-align:center;padding:28px;animation:splashIn .65s ease both}.splash-logo{width:116px;height:116px;object-fit:contain;border-radius:28px;padding:9px;background:#ffffff16;border:1px solid #ffffff38;box-shadow:0 15px 35px #00172e55}.splash-inner h2{font-size:23px;line-height:1.2;margin:20px 0 6px;color:#fff}.splash-inner p{margin:0;color:#d9edff;font-size:13px;letter-spacing:.04em}.splash-line{height:3px;width:52px;background:#f2a23a;border-radius:5px;margin:22px auto 0}
+@keyframes splashIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+#profileBar{display:none;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 14px;margin:0 0 16px;box-shadow:0 5px 18px #123b640b}
+#profileBar.visible{display:flex}.profile-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:linear-gradient(145deg,#0c477b,#1685c0);color:white;display:grid;place-items:center;font-weight:900;font-size:17px}.profile-copy{min-width:0;flex:1}.profile-copy strong{display:block;color:var(--navy);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-copy span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.profile-actions{display:flex;gap:6px;align-items:center}.profile-actions button{padding:8px 10px;font-size:12px}
+#bottomNav{display:none;position:fixed;z-index:50;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border:1px solid #dce6f0;border-radius:20px;box-shadow:0 10px 35px #092d5230;padding:7px;grid-template-columns:repeat(4,1fr);gap:4px}
+#bottomNav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#718096;font-size:10px;font-weight:800;padding:7px 3px;border-radius:13px}#bottomNav a span:first-child{font-size:19px;line-height:1.1}#bottomNav a.active{background:#eaf3fb;color:#0d568c}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:700px){#bottomNav{display:grid}.wrap{padding-bottom:92px}footer{padding-bottom:110px}.profile-actions #logoutBtn{display:block!important}}
+
+
+/* Cartões detalhados dos ensaios — apresentação inspirada na prévia */
+.event{overflow:hidden;padding:0;border-radius:22px;border-color:#dce7f2;box-shadow:0 8px 24px #123b6412}
+.event-detail-banner{display:flex;align-items:center;gap:12px;padding:15px 18px;background:linear-gradient(115deg,#0b3766,#126eaa);color:#fff}
+.event-detail-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:24px}
+.event-detail-banner h3{color:#fff!important;margin:0!important;font-size:18px!important}
+.event-detail-body{padding:14px 18px 16px}
+.event-info-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:11px;align-items:center;padding:10px 0;border-bottom:1px solid #e8eef5}
+.event-info-row:last-child{border-bottom:0}
+.event-info-icon{width:40px;height:40px;border-radius:12px;background:#eaf3fc;color:#12558b;display:grid;place-items:center;font-size:19px}
+.event-info-label{display:block;color:#718096;font-size:12px;font-weight:700;margin-bottom:2px}
+.event-info-value{display:block;color:#142e50;font-size:15px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.event-info-sub{display:block;color:#63758a;font-size:13px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.event-photo{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:15px;margin:14px 0 4px}
+.event-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.event-extra span{background:#f1f6fb;border:1px solid #e3ebf4;color:#40566f;padding:7px 10px;border-radius:10px;font-size:12px}
+.event-detail-body .eventfoot{margin-top:14px;padding-top:13px}
+@media(max-width:700px){.event{border-radius:19px}.event-detail-banner{padding:13px 15px}.event-detail-body{padding:11px 15px 14px}.event-info-row{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:9px 0}.event-info-icon{width:36px;height:36px;font-size:17px}.event-info-value{font-size:14px}.event-photo{max-height:200px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
+<div id="appSplash" aria-label="Carregando Agenda de Ensaios Musicais"><div class="splash-inner"><img class="splash-logo" src="./logo-agenda.png" alt=""><h2>Agenda de Ensaios<br>Musicais</h2><p>ITABAIANA E REGIÃO</p><div class="splash-line"></div></div></div>
+<header id="home"><div class="brand"><img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais"><div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e região • Consulte datas, responsáveis e endereços</p></div></div></header>
 <main class="wrap">
-  <div class="topline"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <section id="profileBar" aria-live="polite"><div class="profile-avatar" id="profileAvatar">U</div><div class="profile-copy"><strong id="profileName">Usuário</strong><span id="profileRole">Acesso conectado</span></div><div class="profile-actions"><button type="button" class="secondary" id="profileSettingsBtn" title="Configurações da conta">⚙️ Conta</button><button type="button" class="danger hidden" id="profileLogoutBtn">Sair</button></div></section>
+  <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
   <section class="stats">
     <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
     <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
@@ -182,6 +219,7 @@ input,select,textarea{border:1px solid #d5dfeb;border-radius:11px;padding:12px 1
   <section id="eventList" class="grid"><div class="empty">Carregando agenda...</div></section>
 </main>
 
+<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Calendário</span></a><a href="#eventList" data-nav="eventList"><span>♫</span><span>Ensaios</span></a><a href="#adminPanel" data-nav="adminPanel" id="navAdmin"><span>⚙</span><span>Admin</span></a></nav>
 <footer>Agenda de Ensaios Musicais • Itabaiana e região</footer>
 <div id="loginModal" class="modal hidden"><div class="modalbox"><h3>Acesso do administrador</h3><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">Entrar</button><button type="button" class="secondary" id="closeLogin">Cancelar</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">O acesso é feito com o usuário criado no Supabase.</p></div></div>
 <div id="toast"></div>
@@ -232,8 +270,8 @@ function fmtDate(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
 async function loadProfile(){
-  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;isCollaborator=false;
-  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
+  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;isCollaborator=false;let profile=null;
+  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){profile=data;isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
   const staff=isAdmin||isCollaborator;
   $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
   $("staffRoleBadge").textContent=isAdmin?"ADMINISTRADOR":"COLABORADOR";
@@ -243,8 +281,13 @@ async function loadProfile(){
   $("approvalPanel").classList.toggle("hidden",!isAdmin);
   if(!isAdmin){document.querySelectorAll('#adminPanel #addCityBtn, #adminPanel #newCity').forEach(el=>el.classList.add('hidden'));}
   $("usersBtn").classList.toggle("hidden",!isAdmin);
+  const bar=$("profileBar");bar.classList.toggle("visible",!!currentUser);
+  if(currentUser){const displayName=profile?.nome||currentUser.user_metadata?.nome||currentUser.email||"Usuário";$("profileName").textContent=displayName;$("profileRole").textContent=isAdmin?"Administrador • Acesso completo":isCollaborator?"Colaborador • Cadastro de ensaios":"Conta conectada";$("profileAvatar").textContent=(displayName.trim()[0]||"U").toUpperCase();$("profileLogoutBtn").classList.remove("hidden");}
+  else{$("profileName").textContent="Visitante";$("profileRole").textContent="Consulte a agenda pública";$("profileAvatar").textContent="♫";$("profileLogoutBtn").classList.add("hidden");}
+  $("navAdmin").style.display=staff?"flex":"none";
   if(isAdmin){ await loadSuggestions(); }
 }
+
 async function loadCities(){
  const {data,error}=await db.from("cidades").select("id,nome,estado,ativa").eq("ativa",true).order("nome");
  if(error){toast("Erro ao carregar cidades: "+error.message);return}
@@ -325,9 +368,22 @@ function render(){
  if(!list.length){$("eventList").innerHTML='<div class="empty"><strong>Nenhum ensaio encontrado.</strong><br>Quando um administrador cadastrar um ensaio, ele aparecerá aqui.</div>';return}
  $("eventList").innerHTML=list.map(e=>{
   const status=e.status==="cancelado"?'<span class="pill cancel">Cancelado</span>':e.status==="realizado"?'<span class="pill done">Realizado</span>':'<span class="pill">Agendado</span>';
-  return `<article class="event"><div class="eventhead"><div><h3>${esc(e.titulo)}</h3>${status}</div>${urgencyLabel(e.data_ensaio)}</div>
-  <div class="details"><div>📅 <span><b>${fmtDate(e.data_ensaio)}</b> às ${esc(String(e.horario).slice(0,5))}</span></div><div>👤 <span>Responsável: <b>${esc(e.responsavel)}</b></span></div><div>⛪ <span><b>${esc(e.igreja_nome||e.localidade||"Igreja / localidade")}</b>${e.codigo_localidade?" • Código: "+esc(e.codigo_localidade):""}<br><b>${esc(e.cidades?.nome||"Cidade não informada")}</b> • ${esc(e.endereco)}${e.bairro_igreja?" • "+esc(e.bairro_igreja):""}${e.cep_igreja?" • CEP "+esc(e.cep_igreja):""}</span></div>${e.proximo_culto?`<div>🕒 <span><b>Próximo culto:</b> ${esc(e.proximo_culto)}</span></div>`:""}${e.cultos_igreja?`<div>⛪ <span><b>Cultos:</b> ${esc(e.cultos_igreja)}</span></div>`:""}${e.rjm_igreja?`<div>🎼 <span><b>RJM:</b> ${esc(e.rjm_igreja)}</span></div>`:""}${e.whatsapp_igreja?`<div>📱 <span><b>WhatsApp:</b> ${esc(e.whatsapp_igreja)}</span></div>`:""}${e.foto_igreja_url?`<div><img src="${esc(e.foto_igreja_url)}" alt="Fachada da igreja" style="max-width:100%;max-height:180px;border-radius:10px;margin-top:8px"></div>`:""}${e.observacoes?`<div>ℹ️ <span>${esc(e.observacoes)}</span></div>`:""}</div>
-  <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Abrir localização ↗</button><button class="orange" onclick="shareEvent(events.find(x=>x.id==='${e.id}'))">Compartilhar WhatsApp</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div></article>`;
+  const church=e.igreja_nome||e.localidade||"Igreja / congregação";
+  const city=e.cidades?.nome||"Cidade não informada";
+  const address=[e.endereco,e.bairro_igreja,e.cep_igreja?"CEP "+e.cep_igreja:""].filter(Boolean).join(" • ");
+  return `<article class="event">
+   <div class="event-detail-banner"><div class="event-detail-icon">♫</div><div style="min-width:0;flex:1"><h3>${esc(e.titulo||"Ensaio musical")}</h3><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:5px">${status}${urgencyLabel(e.data_ensaio)}</div></div></div>
+   <div class="event-detail-body">
+    <div class="event-info-row"><div class="event-info-icon">▦</div><div><span class="event-info-label">Data e horário</span><span class="event-info-value">${fmtDate(e.data_ensaio)} • ${esc(String(e.horario).slice(0,5))}</span></div></div>
+    <div class="event-info-row"><div class="event-info-icon">⌖</div><div><span class="event-info-label">Cidade</span><span class="event-info-value">${esc(city)}</span></div></div>
+    <div class="event-info-row"><div class="event-info-icon">⛪</div><div><span class="event-info-label">Igreja / Congregação</span><span class="event-info-value">${esc(church)}</span>${e.codigo_localidade?`<span class="event-info-sub">Código: ${esc(e.codigo_localidade)}</span>`:""}</div></div>
+    <div class="event-info-row"><div class="event-info-icon">♙</div><div><span class="event-info-label">Responsável</span><span class="event-info-value">${esc(e.responsavel||"Não informado")}</span></div></div>
+    ${address?`<div class="event-info-row"><div class="event-info-icon">📍</div><div><span class="event-info-label">Endereço</span><span class="event-info-value">${esc(address)}</span></div></div>`:""}
+    ${e.foto_igreja_url?`<img class="event-photo" src="${esc(e.foto_igreja_url)}" alt="Foto da igreja ou congregação" loading="lazy">`:""}
+    <div class="event-extra">${e.proximo_culto?`<span>🕒 Próximo culto: ${esc(e.proximo_culto)}</span>`:""}${e.cultos_igreja?`<span>⛪ Cultos: ${esc(e.cultos_igreja)}</span>`:""}${e.rjm_igreja?`<span>🎼 RJM: ${esc(e.rjm_igreja)}</span>`:""}${e.whatsapp_igreja?`<span>📱 WhatsApp: ${esc(e.whatsapp_igreja)}</span>`:""}</div>
+    ${e.observacoes?`<div class="event-info-sub" style="margin-top:12px">ℹ️ ${esc(e.observacoes)}</div>`:""}
+    <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Abrir localização ↗</button><button class="orange" onclick="shareEvent(events.find(x=>x.id==='${e.id}'))">Compartilhar WhatsApp</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div>
+   </div></article>`;
  }).join("");
 }
 function easterDate(year){
@@ -456,6 +512,10 @@ $("addCityBtn").onclick=async()=>{if(!isAdmin)return;const nome=$("newCity").val
 $("loginBtn").onclick=()=>$("loginModal").classList.remove("hidden");$("closeLogin").onclick=()=>$("loginModal").classList.add("hidden");
 $("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){toast("Não foi possível entrar: "+error.message);return}$("loginModal").classList.add("hidden");await loadProfile();await loadEvents();toast(isAdmin?"Acesso de administrador liberado.":isCollaborator?"Acesso de colaborador liberado.":"Login realizado, mas seu perfil não tem permissão.");};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
+$("profileLogoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
+$("profileSettingsBtn").onclick=()=>{if(!currentUser){$("loginModal").classList.remove("hidden");return;}toast(isAdmin?"Conta de administrador conectada.":isCollaborator?"Conta de colaborador conectada.":"Conta conectada.");};
+document.querySelectorAll("#bottomNav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#bottomNav a").forEach(x=>x.classList.remove("active"));a.classList.add("active");}));
+setTimeout(()=>$("appSplash")?.classList.add("hide"),1250);
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
 (async()=>{await loadProfile();await loadEvents();})();
 
