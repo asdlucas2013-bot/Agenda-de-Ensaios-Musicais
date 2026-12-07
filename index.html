@@ -199,7 +199,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
   <div class="premium-header-inner">
     <div class="brand">
       <img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'">
-      <div><div class="brand-kicker">♫ ORGANIZAÇÃO • COMUNHÃO • PREPARO</div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e Região</p></div>
+      <div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e Região</p></div>
       <div class="music-mark" aria-hidden="true">𝄞</div>
     </div>
   </div>
@@ -209,7 +209,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
   <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
   <section class="welcome-panel" aria-label="Boas-vindas">
     <div class="welcome-symbol" aria-hidden="true">♫</div>
-    <div><h2>Bem-vindo!</h2><p>Organização, comunhão e preparo<br class="desktop-only"> para o serviço de Deus.</p></div>
+    <div><h2>Bem-vindo!</h2></div>
   </section>
   <section class="home-highlights" aria-label="Resumo dos ensaios">
     <article class="highlight-card today-card"><div class="highlight-heading"><span class="highlight-icon">▦</span><div><strong>Ensaios do dia</strong><small id="todayDateLabel"></small></div></div><div class="highlight-message" id="todayHighlight">Carregando agenda...</div></article>
@@ -238,13 +238,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
     <select id="periodFilter"><option value="next5" selected>Próximos 5 ensaios</option><option value="month">Ensaios deste mês</option><option value="all">Ver todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
   </section>
   <div id="listHint" class="muted" style="font-size:13px;margin:-8px 2px 12px">Mostrando os próximos 5 ensaios. Use o filtro para ver os ensaios deste mês ou consultar toda a agenda.</div>
-  <section class="church-gallery-section" id="churchGallerySection" aria-label="Galeria de igrejas">
-    <div class="gallery-heading"><div><span class="gallery-eyebrow">CONHEÇA AS LOCALIDADES</span><h3>Localidades <span>(Igrejas)</span></h3></div><span class="gallery-pin" aria-hidden="true">⌖</span></div>
-    <div class="gallery-search-row"><span aria-hidden="true">⌕</span><span>Pesquise uma igreja, congregação ou cidade usando o campo de busca acima.</span></div>
-    <div id="churchGallery" class="church-gallery"><div class="gallery-empty">As igrejas cadastradas aparecerão aqui.</div></div>
-    <button type="button" class="gallery-more" id="galleryMoreBtn">Ver igrejas <span>›</span></button>
-  </section>
-  <section class="panel" id="suggestionPanel">
+<section class="panel" id="suggestionPanel">
     <div class="topline"><div><h3 style="margin:0;color:var(--navy)">Enviar sugestão de ensaio</h3><div class="muted" style="font-size:13px;margin-top:5px">Envie os dados para análise. O ensaio só será publicado após aprovação.</div></div><span class="pill">PÚBLICO</span></div>
     <div class="actions" style="margin-top:14px"><button type="button" class="orange" id="openSuggestionBtn">✉️ Enviar sugestão de ensaio</button></div>
     <form id="suggestionForm" class="hidden">
@@ -518,11 +512,11 @@ $("suggestionForm").addEventListener("submit",async ev=>{
  $("suggestionForm").reset();toast("Sugestão enviada! Ela aparecerá na agenda após a aprovação do administrador.");
 });
 
-async $("galleryMoreBtn")?.addEventListener("click",()=>{
+$("galleryMoreBtn")?.addEventListener("click",()=>{
  $("periodFilter").value="all"; $("search").focus(); render();
  $("eventList").scrollIntoView({behavior:"smooth",block:"start"});
 });
-function loadEvents(){
+async function loadEvents(){
  const {data,error}=await db.from("ensaios").select("*, cidades(nome,estado)").order("data_ensaio",{ascending:true}).order("horario",{ascending:true});
  if(error){$("eventList").innerHTML='<div class="empty">Não foi possível carregar os ensaios. Confira se as tabelas e permissões foram criadas no Supabase.<br><small>'+esc(error.message)+'</small></div>';return}
  events=data||[];render();renderCalendar();await loadCities();showDueNotifications();
@@ -753,7 +747,8 @@ $("quickReports")?.addEventListener("click",()=>{
 });
 const hideAppSplash=()=>{$("appSplash")?.classList.add("hide");};
  window.addEventListener("load",()=>setTimeout(hideAppSplash,450),{once:true});
- setTimeout(hideAppSplash,5000);
+ document.addEventListener("DOMContentLoaded",()=>setTimeout(hideAppSplash,1800),{once:true});
+ setTimeout(hideAppSplash,3500);
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
 (async()=>{await loadProfile();await loadEvents();})();
 
