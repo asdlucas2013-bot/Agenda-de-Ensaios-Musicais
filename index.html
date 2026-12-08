@@ -580,35 +580,24 @@ async function loadEvents(){
  const listBox=$("eventList");
  if(listBox) listBox.innerHTML='<div class="empty">Carregando ensaios...</div>';
  try{
-  // Busca os ensaios sem fazer JOIN automático. Isso evita falhas quando o
-  // relacionamento ensaios/cidades não é reconhecido pelo PostgREST no celular.
-  const {data,error}=await db.from("ensaios").select("*")
-   .order("data_ensaio",{ascending:true}).order("horario",{ascending:true});
+  // Mantém a consulta com o relacionamento cidades, usada na versão anterior.
+  // Assim preservamos exatamente o formato dos registros já existentes no Supabase.
+  const {data,error}=await db.from("ensaios")
+   .select("*, cidades(nome,estado)")
+   .order("data_ensaio",{ascending:true})
+   .order("horario",{ascending:true});
   if(error) throw error;
   events=data||[];
-  // Carrega as cidades separadamente e associa pelo cidade_id.
-  const {data:cityData,error:cityError}=await db.from("cidades")
-   .select("id,nome,estado,ativa").eq("ativa",true).order("nome");
-  if(cityError) console.warn("Não foi possível carregar a lista de cidades:",cityError.message);
-  cities=cityData||[];
-  const cityMap=new Map(cities.map(c=>[String(c.id),c]));
-  events=events.map(e=>({...e,cidades:cityMap.get(String(e.cidade_id))||null}));
+  await loadCities();
   populateCalendarFilters();
   render();
   renderCalendar();
-  if(cityData){
-   const reportCity=$("reportCity");
-   if(reportCity) reportCity.innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join("");
-   const selected=$("cityFilter").value;
-   $("cityFilter").innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)} - ${esc(c.estado||"")}</option>`).join("");
-   $("cityFilter").value=selected;
-   $("cityOptions").innerHTML=cities.map(c=>`<option value="${esc(c.nome)}">`).join("");
-  }
   showDueNotifications();
  }catch(error){
-  console.error("Erro ao carregar a agenda:",error);
-  if(listBox) listBox.innerHTML='<div class="empty"><strong>Não foi possível carregar os ensaios.</strong><br>Verifique sua conexão e tente novamente.<br><small>'+esc(error?.message||"Falha de comunicação com o servidor")+'</small><br><button type="button" onclick="loadEvents()">Tentar novamente</button></div>';
+  console.error("Erro ao carregar os dados da agenda:",error);
+  if(listBox) listBox.innerHTML='<div class="empty"><strong>Não foi possível carregar os ensaios.</strong><br>'+esc(error?.message||"Falha ao consultar o Supabase")+'<br><button type="button" onclick="loadEvents()">Tentar novamente</button></div>';
   events=[];
+  render();
   renderCalendar();
  }
 }
