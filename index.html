@@ -160,7 +160,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
 .church-map-link{position:absolute;right:8px;bottom:9px;width:30px;height:30px;padding:0;border-radius:50%;background:#f6e4b7;color:#6c4b12;font-size:19px}
 .gallery-more{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:13px;border:1px solid #d2a044;background:linear-gradient(110deg,#e4b34e,#f2d18a);color:#17213a;border-radius:12px;font-weight:900}
 .gallery-more span{font-size:22px}
-#bottomNav{grid-template-columns:repeat(5,1fr);background:linear-gradient(120deg,#041a38,#082d59);border:1px solid #d6a33e;border-radius:23px;padding:8px;box-shadow:0 10px 34px #041a3850}
+#bottomNav{grid-template-columns:repeat(3,1fr);background:linear-gradient(120deg,#041a38,#082d59);border:1px solid #d6a33e;border-radius:23px;padding:8px;box-shadow:0 10px 34px #041a3850}
 #bottomNav a{color:#e3e8f1;font-size:10px;padding:8px 2px}
 #bottomNav a span:first-child{font-size:22px;color:#fff}
 #bottomNav a.active{background:#ffffff15;color:#f2c65f}
@@ -368,7 +368,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
   <section id="eventList" class="grid"><div class="empty">Carregando agenda...</div></section>
 </main>
 
-<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Ensaios</span></a><a href="#churchGallerySection" data-nav="churchGallerySection"><span>♧</span><span>Igrejas</span></a><a href="#reportsPanel" data-nav="reportsPanel" id="navReports"><span>▥</span><span>Resumo</span></a><a href="#adminPanel" data-nav="adminPanel" id="navAdmin"><span>⚙</span><span>Config.</span></a></nav>
+<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Ensaios</span></a><a href="#eventList" data-nav="eventList"><span>☷</span><span>Lista</span></a></nav>
 <footer>Agenda de Ensaios Musicais • Itabaiana e Região</footer>
 <div id="loginModal" class="modal hidden"><div class="modalbox"><h3>Acesso do administrador</h3><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">Entrar</button><button type="button" class="secondary" id="closeLogin">Cancelar</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">O acesso é feito com o usuário criado no Supabase.</p></div></div>
 <div id="toast"></div>
