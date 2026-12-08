@@ -220,6 +220,13 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
 .user-card-main{display:flex;align-items:center;gap:11px;min-width:0}.user-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dcecff,#a9c8e8);color:#092d58;font-weight:900}
 .user-card-name{font-weight:800;color:#102b50;overflow-wrap:anywhere}.user-card-email{font-size:12px;color:#718096;overflow-wrap:anywhere}.user-card-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:end}
 .access-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.access-guide>div{background:#f5f8fc;border:1px solid #e0e7f0;border-radius:12px;padding:12px;font-size:12px;color:#536176}.access-guide strong{display:block;color:#0a2d58;margin-bottom:4px}
+@media(max-width:700px){
+ .smart-summary{display:block;width:100%;margin:0 0 16px}
+ .smart-box{width:100%;box-sizing:border-box;padding:14px 12px;overflow:hidden}
+ .month-bars{height:150px;gap:4px;padding:8px 0 0}
+ .month-bar{flex:1 1 0;min-width:0}
+ .month-bar span{font-size:10px}
+}
 @media(max-width:760px){.smart-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.smart-kpi{padding:11px}.smart-kpi strong{font-size:24px}.smart-summary{grid-template-columns:1fr}.calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.user-toolbar{grid-template-columns:1fr 1fr}.user-toolbar input{grid-column:1/-1}.access-guide{grid-template-columns:1fr}}
 @media(max-width:390px){.calendar-filters{gap:7px;padding:9px}.calendar-filters select{padding:9px 6px;font-size:12px}.user-toolbar{grid-template-columns:1fr}.user-toolbar input{grid-column:auto}.user-stats{gap:6px}.user-stat{padding:8px 4px}.user-card{grid-template-columns:1fr}.user-card-actions{justify-content:flex-start}}
 
@@ -254,15 +261,8 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
   </section>
   <section aria-label="Painel inteligente de ensaios">
     <div class="topline" style="margin:4px 0 10px"><div><h3 style="margin:0;color:var(--navy)">Painel inteligente</h3><div class="muted" style="font-size:12px">Indicadores atualizados com os ensaios cadastrados.</div></div><span class="pill">Resumo da agenda</span></div>
-    <div class="smart-dashboard">
-      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">♫</span>Total de ensaios</div><strong id="smartTotal">0</strong><small>Sem cancelados</small></article>
-      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">✓</span>Realizados</div><strong id="smartDone">0</strong><small>Concluídos</small></article>
-      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">◷</span>Pendentes</div><strong id="smartPending">0</strong><small>Agendados</small></article>
-      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">♧</span>Localidades</div><strong id="smartCities">0</strong><small>Cidades com ensaios</small></article>
-    </div>
     <div class="smart-summary">
       <article class="smart-box"><h3>Ensaios por mês</h3><div class="month-bars" id="smartMonthBars" aria-label="Gráfico de ensaios por mês"></div></article>
-      <article class="smart-box"><h3>Status dos ensaios</h3><div class="smart-status" id="smartStatus"><div class="muted">Carregando indicadores...</div></div></article>
     </div>
   </section>
   <section class="quick-actions" aria-label="Acesso rápido">
@@ -416,7 +416,18 @@ let selectedCalendarDate = "";
 let cachedUsers = [];
 function calendarFilteredEvents(){const city=$("calendarCityFilter")?.value||"",resp=$("calendarResponsibleFilter")?.value||"",status=$("calendarStatusFilter")?.value||"all";return events.filter(e=>(!city||String(e.cidades?.nome||"")===city)&&(!resp||String(e.responsavel||"")===resp)&&(status==="all"||e.status===status));}
 function populateCalendarFilters(){const city=$("calendarCityFilter"),resp=$("calendarResponsibleFilter");if(!city||!resp)return;const cv=city.value,rv=resp.value;const cityNames=[...new Set(events.map(e=>e.cidades?.nome).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));const names=[...new Set(events.map(e=>e.responsavel).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));city.innerHTML='<option value="">Todas</option>'+cityNames.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");resp.innerHTML='<option value="">Todos</option>'+names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");city.value=cv;resp.value=rv;}
-function renderSmartDashboard(){const valid=events.filter(e=>e.status!=="cancelado"),done=valid.filter(e=>e.status==="realizado").length,pending=valid.filter(e=>e.status==="agendado").length,citiesCount=new Set(valid.map(e=>e.cidades?.nome).filter(Boolean)).size;$("smartTotal").textContent=valid.length;$("smartDone").textContent=done;$("smartPending").textContent=pending;$("smartCities").textContent=citiesCount;const year=new Date().getFullYear();const months=Array.from({length:12},(_,i)=>({label:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"][i],count:valid.filter(e=>e.data_ensaio?.startsWith(`${year}-${String(i+1).padStart(2,"0")}`)).length}));const max=Math.max(1,...months.map(m=>m.count));$("smartMonthBars").innerHTML=months.map(m=>`<div class="month-bar" title="${m.label}: ${m.count}"><i style="height:${Math.max(3,m.count/max*100)}%"></i><span>${m.label}</span></div>`).join("");const rows=[{name:"Realizados",n:done},{name:"Pendentes",n:pending},{name:"Cancelados",n:events.filter(e=>e.status==="cancelado").length}];$("smartStatus").innerHTML=rows.map(r=>`<div class="status-line"><span>${r.name}</span><div class="status-track"><i style="width:${Math.min(100,r.n/Math.max(1,events.length)*100)}%"></i></div><b>${r.n}</b></div>`).join("");}
+function renderSmartDashboard(){
+ const chart=$("smartMonthBars");
+ if(!chart)return;
+ const valid=events.filter(e=>e.status!=="cancelado");
+ const year=new Date().getFullYear();
+ const months=Array.from({length:12},(_,i)=>({
+  label:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"][i],
+  count:valid.filter(e=>e.data_ensaio?.startsWith(`${year}-${String(i+1).padStart(2,"0")}`)).length
+ }));
+ const max=Math.max(1,...months.map(m=>m.count));
+ chart.innerHTML=months.map(m=>`<div class="month-bar" title="${m.label}: ${m.count}"><i style="height:${Math.max(3,m.count/max*100)}%"></i><span>${m.label}</span></div>`).join("");
+}
 
 const $ = id => document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4200)}
@@ -509,22 +520,68 @@ function fmtDate(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
 async function loadProfile(){
-  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;isCollaborator=false;let profile=null;
-  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){profile=data;isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
-  const staff=isAdmin||isCollaborator;
-  $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
-  $("staffRoleBadge").textContent=isAdmin?"ADMINISTRADOR":"COLABORADOR";
-  $("staffRoleText").textContent=isAdmin?"Acesso completo para gerenciar a agenda.":"Você pode cadastrar novos ensaios. Edições e exclusões são exclusivas do administrador.";
-  $("toggleEventFormBtn").classList.toggle("hidden",!staff);
-  $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);$("approvalsBtn").classList.toggle("hidden",!isAdmin);
-  $("approvalPanel").classList.toggle("hidden",!isAdmin);
-  if(!isAdmin){document.querySelectorAll('#adminPanel #addCityBtn, #adminPanel #newCity').forEach(el=>el.classList.add('hidden'));}
-  $("usersBtn").classList.toggle("hidden",!isAdmin);
-  const bar=$("profileBar");bar.classList.toggle("visible",!!currentUser);
-  if(currentUser){const displayName=profile?.nome||currentUser.user_metadata?.nome||currentUser.email||"Usuário";$("profileName").textContent=displayName;$("profileRole").textContent=isAdmin?"Administrador • Acesso completo":isCollaborator?"Colaborador • Cadastro de ensaios":"Conta conectada";$("profileAvatar").textContent=(displayName.trim()[0]||"U").toUpperCase();$("profileLogoutBtn").classList.remove("hidden");}
-  else{$("profileName").textContent="Visitante";$("profileRole").textContent="Consulte a agenda pública";$("profileAvatar").textContent="♫";$("profileLogoutBtn").classList.add("hidden");}
-  $("navAdmin").style.display=staff?"flex":"none";
-  if(isAdmin){ await loadSuggestions(); }
+  try{
+    const sessionResult=await db.auth.getSession();
+    currentUser=sessionResult?.data?.session?.user||null;
+    isAdmin=false;isCollaborator=false;
+    let profile=null;
+    if(currentUser){
+      const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();
+      if(!error){
+        profile=data;
+        isAdmin=data?.papel==="admin";
+        isCollaborator=data?.papel==="colaborador";
+      }else{
+        console.warn("Não foi possível consultar o perfil:",error.message);
+      }
+    }
+    const staff=isAdmin||isCollaborator;
+    const toggle=(id,cls,condition)=>{
+      const el=$(id);
+      if(el) el.classList.toggle(cls,condition);
+    };
+    const setText=(id,value)=>{
+      const el=$(id);
+      if(el) el.textContent=value;
+    };
+    toggle("adminPanel","hidden",!staff);
+    toggle("loginBtn","hidden",!!currentUser);
+    toggle("logoutBtn","hidden",!currentUser);
+    setText("staffRoleBadge",isAdmin?"ADMINISTRADOR":"COLABORADOR");
+    setText("staffRoleText",isAdmin
+      ?"Acesso completo para gerenciar a agenda."
+      :"Você pode cadastrar novos ensaios. Edições e exclusões são exclusivas do administrador.");
+    toggle("toggleEventFormBtn","hidden",!staff);
+    toggle("reportsBtn","hidden",!staff);
+    toggle("auditBtn","hidden",!isAdmin);
+    toggle("approvalsBtn","hidden",!isAdmin);
+    toggle("approvalPanel","hidden",!isAdmin);
+    if(!isAdmin){
+      document.querySelectorAll('#adminPanel #addCityBtn, #adminPanel #newCity')
+        .forEach(el=>el.classList.add("hidden"));
+    }
+    toggle("usersBtn","hidden",!isAdmin);
+    const bar=$("profileBar");
+    if(bar) bar.classList.toggle("visible",!!currentUser);
+    if(currentUser){
+      const displayName=profile?.nome||currentUser.user_metadata?.nome||currentUser.email||"Usuário";
+      setText("profileName",displayName);
+      setText("profileRole",isAdmin?"Administrador • Acesso completo":isCollaborator?"Colaborador • Cadastro de ensaios":"Conta conectada");
+      setText("profileAvatar",(displayName.trim()[0]||"U").toUpperCase());
+      toggle("profileLogoutBtn","hidden",false);
+    }else{
+      setText("profileName","Visitante");
+      setText("profileRole","Consulte a agenda pública");
+      setText("profileAvatar","♫");
+      toggle("profileLogoutBtn","hidden",true);
+    }
+    const navAdmin=$("navAdmin");
+    if(navAdmin) navAdmin.style.display=staff?"flex":"none";
+    if(isAdmin && $("suggestionList")) await loadSuggestions();
+  }catch(error){
+    console.error("Erro ao carregar perfil:",error);
+    // A falha no perfil não deve impedir a consulta da agenda pública.
+  }
 }
 
 async function loadCities(){
@@ -840,7 +897,12 @@ $("calendarMonthFilter")?.addEventListener("change",()=>{const value=$("calendar
 ["calendarCityFilter","calendarResponsibleFilter","calendarStatusFilter"].forEach(id=>$(id)?.addEventListener("change",()=>{renderCalendar();if(selectedCalendarDate){const n=calendarFilteredEvents().filter(e=>e.data_ensaio===selectedCalendarDate&&e.status!=="cancelado").length;$("calendarSelection").textContent=`${fmtDate(selectedCalendarDate)}: ${n} ${n===1?"ensaio encontrado":"ensaios encontrados"}. A lista abaixo foi filtrada por esta data.`;render();}}));
 renderCalendar();
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
-(async()=>{await loadProfile();await loadEvents();})();
+(async()=>{
+ // A consulta de perfil não pode bloquear a agenda pública.
+ // Carrega os ensaios imediatamente, em paralelo com a identificação do usuário.
+ const results=await Promise.allSettled([loadProfile(),loadEvents()]);
+ results.forEach((r,i)=>{if(r.status==="rejected")console.error(i===0?"Falha ao carregar perfil:":"Falha ao iniciar agenda:",r.reason);});
+})();
 
 async function writeAudit(acao,descricao){try{await db.from("agenda_historico").insert({usuario_id:currentUser?.id||null,acao,descricao});}catch(e){console.warn("Histórico não configurado",e);}}
 async function loadAudit(){if(!isAdmin)return;const {data,error}=await db.from("agenda_historico").select("*, perfis(nome)").order("criado_em",{ascending:false}).limit(100);const box=$("auditList");if(error){box.textContent="Execute o SQL complementar para habilitar o histórico.";return;}box.innerHTML=(data||[]).map(r=>`<div style="padding:9px;border-bottom:1px solid var(--line)"><b>${esc(r.acao)}</b> — ${esc(r.descricao||"")}<br><small class="muted">${esc(r.perfis?.nome||"Usuário")} • ${new Date(r.criado_em).toLocaleString("pt-BR")}</small></div>`).join("")||"Nenhuma alteração registrada.";}
