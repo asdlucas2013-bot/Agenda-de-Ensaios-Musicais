@@ -160,7 +160,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
 .church-map-link{position:absolute;right:8px;bottom:9px;width:30px;height:30px;padding:0;border-radius:50%;background:#f6e4b7;color:#6c4b12;font-size:19px}
 .gallery-more{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:13px;border:1px solid #d2a044;background:linear-gradient(110deg,#e4b34e,#f2d18a);color:#17213a;border-radius:12px;font-weight:900}
 .gallery-more span{font-size:22px}
-#bottomNav{grid-template-columns:repeat(3,1fr);background:linear-gradient(120deg,#041a38,#082d59);border:1px solid #d6a33e;border-radius:23px;padding:8px;box-shadow:0 10px 34px #041a3850}
+#bottomNav{grid-template-columns:repeat(5,1fr);background:linear-gradient(120deg,#041a38,#082d59);border:1px solid #d6a33e;border-radius:23px;padding:8px;box-shadow:0 10px 34px #041a3850}
 #bottomNav a{color:#e3e8f1;font-size:10px;padding:8px 2px}
 #bottomNav a span:first-child{font-size:22px;color:#fff}
 #bottomNav a.active{background:#ffffff15;color:#f2c65f}
@@ -191,24 +191,6 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
 @media(min-width:701px){#bottomNav{display:none}}
 
 
-/* Indicadores gerais do painel */
-.dashboard-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 4px}
-.dashboard-kpis .kpi-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px 15px;border:1px solid #dfc17b;border-radius:17px;background:linear-gradient(145deg,#fff,#f5f7fb);box-shadow:0 6px 18px rgba(6,31,67,.09)}
-.kpi-card .kpi-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f4d78e,#d6a13b);color:#09264c;font-size:25px;font-weight:900;box-shadow:inset 0 1px 0 #fff}
-.kpi-card strong{display:block;font-size:26px;line-height:1.05;color:#082b55;font-variant-numeric:tabular-nums}
-.kpi-card span:last-child{display:block;margin-top:4px;font-size:12px;color:#596a80;font-weight:700}
-.kpi-card:nth-child(3) strong{color:#18804d}
-.kpi-card:nth-child(4) strong{color:#a36b12}
-.dashboard-period-note{font-size:11px;color:#718096;text-align:right;margin:5px 2px 14px}
-@media(max-width:700px){
- .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 3px}
- .dashboard-kpis .kpi-card{padding:11px 10px;gap:9px;border-radius:14px}
- .kpi-card .kpi-icon{width:36px;height:36px;flex-basis:36px;font-size:21px;border-radius:11px}
- .kpi-card strong{font-size:23px}
- .kpi-card span:last-child{font-size:11px}
- .dashboard-period-note{text-align:left;font-size:10px}
-}
-
 </style>
 </head>
 <body>
@@ -234,13 +216,10 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
     <article class="highlight-card today-card"><div class="highlight-heading"><span class="highlight-icon">▦</span><div><strong>Ensaios do dia</strong><small id="todayDateLabel"></small></div></div><div class="highlight-message" id="todayHighlight">Carregando agenda...</div></article>
     <article class="highlight-card next-card"><div class="highlight-heading"><span class="highlight-icon">♫</span><div><strong>Próximo ensaio</strong><small id="nextHighlightDate">Consultando agenda</small></div></div><div class="highlight-message" id="nextHighlight">Carregando próximo ensaio...</div><div class="highlight-meta" id="nextHighlightMeta"></div></article>
   </section>
-  <section class="stats dashboard-kpis" aria-label="Indicadores gerais da agenda">
-    <div class="stat kpi-card"><span class="kpi-icon">♫</span><div><strong id="totalEventsCount">0</strong><span>Total de ensaios</span></div></div>
-    <div class="stat kpi-card"><span class="kpi-icon">♧</span><div><strong id="localitiesCount">0</strong><span>Localidades</span></div></div>
-    <div class="stat kpi-card"><span class="kpi-icon">✓</span><div><strong id="completedCount">0</strong><span>Realizados</span></div></div>
-    <div class="stat kpi-card"><span class="kpi-icon">◷</span><div><strong id="pendingCount">0</strong><span>Pendentes</span></div></div>
+  <section class="stats">
+    <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
+    <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
   </section>
-  <div class="dashboard-period-note" id="dashboardPeriodNote">Indicadores atualizados com os ensaios cadastrados.</div>
   <section class="quick-actions" aria-label="Acesso rápido">
     <button type="button" class="quick-action primary" id="quickNewEvent"><span>＋</span><span>Novo ensaio</span></button>
     <a class="quick-action" href="#calendarPanel"><span>▦</span><span>Agenda</span></a>
@@ -368,7 +347,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
   <section id="eventList" class="grid"><div class="empty">Carregando agenda...</div></section>
 </main>
 
-<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Ensaios</span></a><a href="#eventList" data-nav="eventList"><span>☷</span><span>Lista</span></a></nav>
+<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Ensaios</span></a><a href="#churchGallerySection" data-nav="churchGallerySection"><span>♧</span><span>Igrejas</span></a><a href="#reportsPanel" data-nav="reportsPanel" id="navReports"><span>▥</span><span>Resumo</span></a><a href="#adminPanel" data-nav="adminPanel" id="navAdmin"><span>⚙</span><span>Config.</span></a></nav>
 <footer>Agenda de Ensaios Musicais • Itabaiana e Região</footer>
 <div id="loginModal" class="modal hidden"><div class="modalbox"><h3>Acesso do administrador</h3><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">Entrar</button><button type="button" class="secondary" id="closeLogin">Cancelar</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">O acesso é feito com o usuário criado no Supabase.</p></div></div>
 <div id="toast"></div>
@@ -584,19 +563,6 @@ function renderChurchGallery(){
 }
 function render(){
  const todayStr=todayKey();
- const activeEvents=events.filter(e=>e.status!=="cancelado");
- const completedEvents=activeEvents.filter(e=>e.status==="realizado");
- const pendingEvents=activeEvents.filter(e=>e.status==="agendado");
- const localityKeys=new Set(activeEvents.map(e=>{
-  const church=(e.igreja_nome||e.localidade||"").trim().toLocaleLowerCase("pt-BR");
-  const city=(e.cidades?.nome||"").trim().toLocaleLowerCase("pt-BR");
-  return church||city ? `${church}|${city}` : "";
- }).filter(Boolean));
- $("totalEventsCount").textContent=activeEvents.length;
- $("localitiesCount").textContent=localityKeys.size;
- $("completedCount").textContent=completedEvents.length;
- $("pendingCount").textContent=pendingEvents.length;
- $("dashboardPeriodNote").textContent=`Atualizado em ${new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"long",year:"numeric"}).format(new Date())}. Ensaios cancelados não entram nos indicadores.`;
  renderHomeHighlights();
  renderChurchGallery();
  const upcoming=events.filter(e=>e.data_ensaio>=todayStr&&e.status==="agendado");
