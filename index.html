@@ -191,6 +191,38 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
 @media(min-width:701px){#bottomNav{display:none}}
 
 
+
+/* Painel inteligente, filtros avançados e gestão de usuários */
+.smart-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.smart-kpi{background:linear-gradient(145deg,#fff,#f7f9fd);border:1px solid #e1c77f;border-radius:16px;padding:14px;box-shadow:0 5px 16px #0b2a5010;min-width:0}
+.smart-kpi .kpi-top{display:flex;align-items:center;gap:9px;color:#526078;font-size:12px;font-weight:700}
+.smart-kpi .kpi-icon{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#f5d889,#d9a83e);color:#082b55;display:grid;place-items:center;font-size:19px}
+.smart-kpi strong{display:block;color:#09284f;font-size:27px;line-height:1.2;margin-top:8px}
+.smart-kpi small{color:#667085;font-size:11px}
+.smart-summary{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-bottom:18px}
+.smart-box{background:#fff;border:1px solid #dce4ef;border-radius:18px;padding:16px;box-shadow:0 6px 20px #071e4010;min-width:0}
+.smart-box h3{font-size:17px;margin:0 0 13px;color:#0a2c56}
+.month-bars{height:125px;display:flex;align-items:end;gap:7px;padding:8px 2px 0;border-bottom:1px solid #dce4ef}
+.month-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px}
+.month-bar i{display:block;width:min(100%,24px);min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e9c15e,#0b4779)}
+.month-bar span{font-size:10px;color:#667085}
+.smart-status{display:grid;gap:10px}
+.status-line{display:grid;grid-template-columns:92px 1fr 32px;gap:8px;align-items:center;font-size:12px;color:#475467}
+.status-track{height:9px;background:#edf1f6;border-radius:20px;overflow:hidden}.status-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#e9bd58,#0d4776)}
+.calendar-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0;padding:13px;background:#f4f7fb;border:1px solid #dfe7f1;border-radius:14px}
+.calendar-filters label,.user-filters label{display:grid;gap:5px;color:#41516a;font-size:11px;font-weight:800}
+.calendar-filters select,.user-filters select,.user-filters input{width:100%;min-width:0;border:1px solid #cbd6e5;border-radius:10px;padding:10px;background:#fff;color:#132b4c;font:inherit}
+.user-toolbar{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:14px 0}
+.user-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.user-stat{border:1px solid #dce4ef;background:linear-gradient(145deg,#fff,#f2f6fb);border-radius:13px;padding:11px;text-align:center;color:#59677c;font-size:12px}
+.user-stat strong{display:block;font-size:22px;color:#092d58}
+.user-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px;border:1px solid #dce4ef;border-radius:14px;background:#fff;margin:9px 0;box-shadow:0 4px 12px #0b2a5008}
+.user-card-main{display:flex;align-items:center;gap:11px;min-width:0}.user-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dcecff,#a9c8e8);color:#092d58;font-weight:900}
+.user-card-name{font-weight:800;color:#102b50;overflow-wrap:anywhere}.user-card-email{font-size:12px;color:#718096;overflow-wrap:anywhere}.user-card-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:end}
+.access-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.access-guide>div{background:#f5f8fc;border:1px solid #e0e7f0;border-radius:12px;padding:12px;font-size:12px;color:#536176}.access-guide strong{display:block;color:#0a2d58;margin-bottom:4px}
+@media(max-width:760px){.smart-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.smart-kpi{padding:11px}.smart-kpi strong{font-size:24px}.smart-summary{grid-template-columns:1fr}.calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.user-toolbar{grid-template-columns:1fr 1fr}.user-toolbar input{grid-column:1/-1}.access-guide{grid-template-columns:1fr}}
+@media(max-width:390px){.calendar-filters{gap:7px;padding:9px}.calendar-filters select{padding:9px 6px;font-size:12px}.user-toolbar{grid-template-columns:1fr}.user-toolbar input{grid-column:auto}.user-stats{gap:6px}.user-stat{padding:8px 4px}.user-card{grid-template-columns:1fr}.user-card-actions{justify-content:flex-start}}
+
 </style>
 </head>
 <body>
@@ -207,7 +239,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
 </header>
 <main class="wrap">
   <section id="profileBar" aria-live="polite"><div class="profile-avatar" id="profileAvatar">U</div><div class="profile-copy"><strong id="profileName">Usuário</strong><span id="profileRole">Acesso conectado</span></div><div class="profile-actions"><button type="button" class="secondary" id="profileSettingsBtn" title="Configurações da conta">⚙️ Conta</button><button type="button" class="danger hidden" id="profileLogoutBtn">Sair</button></div></section>
-  <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Gerenciar usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Controle de usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
   <section class="welcome-panel" aria-label="Boas-vindas">
     <div class="welcome-symbol" aria-hidden="true">♫</div>
     <div><h2>Bem-vindo!</h2></div>
@@ -220,6 +252,19 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
     <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
     <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
   </section>
+  <section aria-label="Painel inteligente de ensaios">
+    <div class="topline" style="margin:4px 0 10px"><div><h3 style="margin:0;color:var(--navy)">Painel inteligente</h3><div class="muted" style="font-size:12px">Indicadores atualizados com os ensaios cadastrados.</div></div><span class="pill">Resumo da agenda</span></div>
+    <div class="smart-dashboard">
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">♫</span>Total de ensaios</div><strong id="smartTotal">0</strong><small>Sem cancelados</small></article>
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">✓</span>Realizados</div><strong id="smartDone">0</strong><small>Concluídos</small></article>
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">◷</span>Pendentes</div><strong id="smartPending">0</strong><small>Agendados</small></article>
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">♧</span>Localidades</div><strong id="smartCities">0</strong><small>Cidades com ensaios</small></article>
+    </div>
+    <div class="smart-summary">
+      <article class="smart-box"><h3>Ensaios por mês</h3><div class="month-bars" id="smartMonthBars" aria-label="Gráfico de ensaios por mês"></div></article>
+      <article class="smart-box"><h3>Status dos ensaios</h3><div class="smart-status" id="smartStatus"><div class="muted">Carregando indicadores...</div></div></article>
+    </div>
+  </section>
   <section class="quick-actions" aria-label="Acesso rápido">
     <button type="button" class="quick-action primary" id="quickNewEvent"><span>＋</span><span>Novo ensaio</span></button>
     <a class="quick-action" href="#calendarPanel"><span>▦</span><span>Agenda</span></a>
@@ -228,6 +273,12 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
   </section>
   <section class="panel" id="calendarPanel">
     <div class="calendar-head"><div><h3 style="margin:0 0 4px">Calendário de ensaios</h3><div class="muted" style="font-size:12px">Toque em um dia destacado para consultar os ensaios.</div></div><div class="actions"><button type="button" class="secondary" id="calendarPrev">‹ Anterior</button><span class="calendar-title" id="calendarMonthLabel"></span><button type="button" class="secondary" id="calendarNext">Próximo ›</button></div></div>
+    <div class="calendar-filters" aria-label="Filtros do calendário">
+      <label>Mês<input id="calendarMonthFilter" type="month" aria-label="Escolher mês do calendário"></label>
+      <label>Localidade<select id="calendarCityFilter"><option value="">Todas</option></select></label>
+      <label>Responsável<select id="calendarResponsibleFilter"><option value="">Todos</option></select></label>
+      <label>Situação<select id="calendarStatusFilter"><option value="all">Todas</option><option value="agendado">Agendados</option><option value="realizado">Realizados</option><option value="cancelado">Cancelados</option></select></label>
+    </div>
     <div class="calendar-grid" id="calendarGrid"></div>
     <div class="calendar-legend"><span><i class="legend-color" style="background:#fff0ef;border-color:#d93025"></i> Feriado</span><span><i class="legend-color" style="background:#e8f7ed;border-color:#24945a"></i> Dia com ensaio</span><span><i class="legend-color" style="background:#fff7eb;border-color:#f2a33a"></i> Dia selecionado</span></div>
     <div class="muted" id="calendarSelection" style="font-size:13px;margin-top:12px">Selecione um dia com ensaio para ver os detalhes na lista abaixo.</div>
@@ -317,6 +368,8 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
   <section id="usersPanel" class="panel hidden">
     <div class="topline"><h3>Gerenciar usuários</h3><button type="button" class="secondary" id="reloadUsersBtn">Atualizar lista</button></div>
     <p class="muted" style="font-size:13px">Cadastre colaboradores e administradores. A criação é feita com segurança pelo Supabase; a chave administrativa nunca fica no navegador.</p>
+    <div class="user-stats"><div class="user-stat"><strong id="usersTotal">0</strong>Usuários</div><div class="user-stat"><strong id="usersAdmins">0</strong>Administradores</div><div class="user-stat"><strong id="usersCollaborators">0</strong>Colaboradores</div></div>
+    <div class="user-toolbar"><input id="userSearch" type="search" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuário"><select id="userRoleFilter" aria-label="Filtrar perfil"><option value="">Todos os perfis</option><option value="admin">Administradores</option><option value="colaborador">Colaboradores</option></select><select id="userStatusFilter" aria-label="Filtrar situação"><option value="">Todos os status</option><option value="active">Ativos</option><option value="blocked">Inativos</option></select></div>
     <form id="userForm">
       <div class="formgrid">
         <div class="field"><label for="newUserName">Nome completo *</label><input id="newUserName" required maxlength="120"></div>
@@ -327,6 +380,7 @@ body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);colo
       <div class="actions"><button type="submit" class="orange" id="createUserBtn">Cadastrar usuário</button></div>
     </form>
     <h3 style="font-size:16px;margin-top:22px">Usuários cadastrados</h3><div id="usersList" class="muted">Carregando usuários...</div>
+    <div class="access-guide"><div><strong>Administrador</strong>Acesso completo ao gerenciamento e aos cadastros.</div><div><strong>Colaborador</strong>Pode cadastrar ensaios, sem editar ou excluir registros existentes.</div></div>
   </section>
   <section id="reportsPanel" class="panel hidden">
     <div class="topline"><h3>Relatórios da agenda</h3><button type="button" class="secondary" onclick="window.print()">Imprimir relatório</button></div>
@@ -359,6 +413,11 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, isAdmin = false, isCollaborator = false, events = [], cities = [];
 let calendarCursor = new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedCalendarDate = "";
+let cachedUsers = [];
+function calendarFilteredEvents(){const city=$("calendarCityFilter")?.value||"",resp=$("calendarResponsibleFilter")?.value||"",status=$("calendarStatusFilter")?.value||"all";return events.filter(e=>(!city||String(e.cidades?.nome||"")===city)&&(!resp||String(e.responsavel||"")===resp)&&(status==="all"||e.status===status));}
+function populateCalendarFilters(){const city=$("calendarCityFilter"),resp=$("calendarResponsibleFilter");if(!city||!resp)return;const cv=city.value,rv=resp.value;const cityNames=[...new Set(events.map(e=>e.cidades?.nome).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));const names=[...new Set(events.map(e=>e.responsavel).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));city.innerHTML='<option value="">Todas</option>'+cityNames.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");resp.innerHTML='<option value="">Todos</option>'+names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");city.value=cv;resp.value=rv;}
+function renderSmartDashboard(){const valid=events.filter(e=>e.status!=="cancelado"),done=valid.filter(e=>e.status==="realizado").length,pending=valid.filter(e=>e.status==="agendado").length,citiesCount=new Set(valid.map(e=>e.cidades?.nome).filter(Boolean)).size;$("smartTotal").textContent=valid.length;$("smartDone").textContent=done;$("smartPending").textContent=pending;$("smartCities").textContent=citiesCount;const year=new Date().getFullYear();const months=Array.from({length:12},(_,i)=>({label:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"][i],count:valid.filter(e=>e.data_ensaio?.startsWith(`${year}-${String(i+1).padStart(2,"0")}`)).length}));const max=Math.max(1,...months.map(m=>m.count));$("smartMonthBars").innerHTML=months.map(m=>`<div class="month-bar" title="${m.label}: ${m.count}"><i style="height:${Math.max(3,m.count/max*100)}%"></i><span>${m.label}</span></div>`).join("");const rows=[{name:"Realizados",n:done},{name:"Pendentes",n:pending},{name:"Cancelados",n:events.filter(e=>e.status==="cancelado").length}];$("smartStatus").innerHTML=rows.map(r=>`<div class="status-line"><span>${r.name}</span><div class="status-track"><i style="width:${Math.min(100,r.n/Math.max(1,events.length)*100)}%"></i></div><b>${r.n}</b></div>`).join("");}
+
 const $ = id => document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4200)}
 function localDate(d){const x=new Date(d);return new Intl.DateTimeFormat("pt-BR",{dateStyle:"long"}).format(x)}
@@ -534,6 +593,7 @@ async function loadEvents(){
   cities=cityData||[];
   const cityMap=new Map(cities.map(c=>[String(c.id),c]));
   events=events.map(e=>({...e,cidades:cityMap.get(String(e.cidade_id))||null}));
+  populateCalendarFilters();
   render();
   renderCalendar();
   if(cityData){
@@ -593,6 +653,7 @@ function renderChurchGallery(){
 }
 function render(){
  const todayStr=todayKey();
+ renderSmartDashboard();
  renderHomeHighlights();
  renderChurchGallery();
  const upcoming=events.filter(e=>e.data_ensaio>=todayStr&&e.status==="agendado");
@@ -611,6 +672,10 @@ function render(){
   const text=[e.titulo,e.responsavel,e.igreja_nome,e.endereco,e.localidade,e.codigo_localidade,e.bairro_igreja,e.cep_igreja,e.whatsapp_igreja,e.cultos_igreja,e.proximo_culto,e.rjm_igreja,e.cidades?.nome].filter(Boolean).join(" ").toLowerCase();
   const match=text.includes(q)&&(!city||e.cidades?.nome===city);
   if(!match)return false;
+  const calCity=$("calendarCityFilter")?.value||"",calResp=$("calendarResponsibleFilter")?.value||"",calStatus=$("calendarStatusFilter")?.value||"all";
+  if(calCity&&String(e.cidades?.nome||"")!==calCity)return false;
+  if(calResp&&String(e.responsavel||"")!==calResp)return false;
+  if(calStatus!=="all"&&e.status!==calStatus)return false;
   if(selectedCalendarDate && e.data_ensaio!==selectedCalendarDate)return false;
   if(period==="next5")return e.data_ensaio>=todayStr&&e.status==="agendado";
   if(period==="month"){const now=new Date();const ym=todayStr.slice(0,7);return e.data_ensaio.startsWith(ym)&&e.status!=="cancelado";}
@@ -655,11 +720,13 @@ function holidayMap(year){
 }
 function renderCalendar(){
  const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();
+ if($("calendarMonthFilter"))$("calendarMonthFilter").value=`${year}-${String(month+1).padStart(2,"0")}`;
  const label=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(calendarCursor);
  $("calendarMonthLabel").textContent=label.charAt(0).toUpperCase()+label.slice(1);
  const first=new Date(year,month,1),startOffset=first.getDay(),days=new Date(year,month+1,0).getDate();
  const names=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
  const holidays=holidayMap(year);
+ const calendarEvents=calendarFilteredEvents();
  let html=names.map(n=>`<div class="calendar-weekday">${n}</div>`).join("");
  const prevDays=new Date(year,month,0).getDate();
  for(let i=0;i<42;i++){
@@ -668,7 +735,7 @@ function renderCalendar(){
   else if(i>=startOffset+days){day=i-(startOffset+days)+1;date=new Date(year,month+1,day);other=true;}
   else{day=i-startOffset+1;date=new Date(year,month,day);}
   const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
-  const dayEvents=events.filter(e=>e.data_ensaio===key&&e.status!=="cancelado");
+  const dayEvents=calendarEvents.filter(e=>e.data_ensaio===key&&e.status!=="cancelado");
   const count=dayEvents.length,holiday=holidays[key]||"",classes=["calendar-day",other?"muted-day":"",count?"has-events":"",holiday?"has-holiday":"",selectedCalendarDate===key?"selected":""].filter(Boolean).join(" ");
   const places=[...new Map(dayEvents.map(e=>{const city=e.cidades?.nome||e.cidade||"Cidade";const church=e.igreja_nome||e.localidade||"";return [`${city}|${church}`,{city,church}]})).values()];
   const placeLabels=places.slice(0,2).map(p=>`<span class="calendar-place">${esc(p.city)}</span>${p.church?`<span class="calendar-neighborhood">${esc(p.church)}</span>`:""}`).join("");
@@ -677,7 +744,7 @@ function renderCalendar(){
   html+=`<button type="button" class="${classes}" data-date="${key}" title="${holiday?esc(holiday)+(count?" • ":""):""}${count?count+ (count===1?" ensaio":" ensaios"):""}" ${other?"disabled":""}><span>${day}</span>${holiday?`<span class="calendar-holiday">${esc(holiday)}</span>`:""}${placeLabels}${extra}${compactCount}</button>`;
  }
  $("calendarGrid").innerHTML=html;
- $("calendarGrid").querySelectorAll("button[data-date]").forEach(btn=>btn.addEventListener("click",()=>{selectedCalendarDate=btn.dataset.date;const n=events.filter(e=>e.data_ensaio===selectedCalendarDate&&e.status!=="cancelado").length;$("calendarSelection").textContent=`${fmtDate(selectedCalendarDate)}: ${n} ${n===1?"ensaio encontrado":"ensaios encontrados"}. A lista abaixo foi filtrada por esta data.`;$("periodFilter").value="all";render();renderCalendar();}));
+ $("calendarGrid").querySelectorAll("button[data-date]").forEach(btn=>btn.addEventListener("click",()=>{selectedCalendarDate=btn.dataset.date;const n=calendarFilteredEvents().filter(e=>e.data_ensaio===selectedCalendarDate&&e.status!=="cancelado").length;$("calendarSelection").textContent=`${fmtDate(selectedCalendarDate)}: ${n} ${n===1?"ensaio encontrado":"ensaios encontrados"}. A lista abaixo foi filtrada por esta data.`;$("periodFilter").value="all";render();renderCalendar();}));
 }
 $("calendarPrev").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar();};
 $("calendarNext").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();};
@@ -780,7 +847,10 @@ const hideAppSplash=()=>{$("appSplash")?.classList.add("hide");};
  window.addEventListener("load",()=>setTimeout(hideAppSplash,450),{once:true});
  document.addEventListener("DOMContentLoaded",()=>setTimeout(hideAppSplash,1800),{once:true});
  setTimeout(hideAppSplash,3500);
-renderCalendar();\n["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
+$("calendarMonthFilter")?.addEventListener("change",()=>{const value=$("calendarMonthFilter").value;if(!value)return;const [y,m]=value.split("-").map(Number);calendarCursor=new Date(y,m-1,1);selectedCalendarDate="";$("calendarSelection").textContent="Selecione um dia com ensaio para ver os detalhes na lista abaixo.";renderCalendar();render();});
+["calendarCityFilter","calendarResponsibleFilter","calendarStatusFilter"].forEach(id=>$(id)?.addEventListener("change",()=>{renderCalendar();if(selectedCalendarDate){const n=calendarFilteredEvents().filter(e=>e.data_ensaio===selectedCalendarDate&&e.status!=="cancelado").length;$("calendarSelection").textContent=`${fmtDate(selectedCalendarDate)}: ${n} ${n===1?"ensaio encontrado":"ensaios encontrados"}. A lista abaixo foi filtrada por esta data.`;render();}}));
+renderCalendar();
+["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
 (async()=>{await loadProfile();await loadEvents();})();
 
 async function writeAudit(acao,descricao){try{await db.from("agenda_historico").insert({usuario_id:currentUser?.id||null,acao,descricao});}catch(e){console.warn("Histórico não configurado",e);}}
@@ -837,14 +907,25 @@ async function callUserAdmin(action,payload={}){
 async function loadUsers(){
  if(!isAdmin)return;
  const box=$("usersList");box.textContent="Carregando usuários...";
- try{const data=await callUserAdmin("list");const users=data.users||[];
- box.innerHTML=users.map(u=>`<article class="event" style="margin:8px 0"><div class="eventhead"><div><b>${esc(u.nome||u.email)}</b><div class="muted" style="font-size:12px">${esc(u.email)} • ${esc(u.papel||"sem perfil")}</div></div><span class="pill ${u.bloqueado?"cancel":""}">${u.bloqueado?"Inativo":"Ativo"}</span></div><div class="eventfoot"><button class="secondary" onclick="changeUserRole('${u.id}','${u.papel==='admin'?'colaborador':'admin'}')">Tornar ${u.papel==='admin'?'colaborador':'administrador'}</button><button class="${u.bloqueado?'orange':'danger'}" onclick="toggleUserBlock('${u.id}',${!u.bloqueado})">${u.bloqueado?'Reativar':'Bloquear'}</button></div></article>`).join("")||'<div class="empty">Nenhum usuário encontrado.</div>';
+ try{
+  const data=await callUserAdmin("list");cachedUsers=data.users||[];
+  const admins=cachedUsers.filter(u=>u.papel==="admin").length,collabs=cachedUsers.filter(u=>u.papel!=="admin").length;
+  $("usersTotal").textContent=cachedUsers.length;$("usersAdmins").textContent=admins;$("usersCollaborators").textContent=collabs;
+  renderUsersList();
  }catch(e){box.textContent="Não foi possível carregar os usuários: "+e.message;}
 }
+function renderUsersList(){
+ const box=$("usersList");if(!box)return;
+ const q=($("userSearch")?.value||"").trim().toLowerCase(),role=$("userRoleFilter")?.value||"",status=$("userStatusFilter")?.value||"";
+ const list=cachedUsers.filter(u=>`${u.nome||""} ${u.email||""}`.toLowerCase().includes(q)&&(!role||u.papel===role)&&(status==="active"?!u.bloqueado:status==="blocked"?!!u.bloqueado:true));
+ box.innerHTML=list.map(u=>{const name=u.nome||u.email||"Usuário",initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(),roleLabel=u.papel==="admin"?"Administrador":"Colaborador";return `<article class="user-card"><div class="user-card-main"><div class="user-avatar">${esc(initials)}</div><div style="min-width:0"><div class="user-card-name">${esc(name)}</div><div class="user-card-email">${esc(u.email||"")}</div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:5px"><span class="pill">${roleLabel}</span><span class="pill ${u.bloqueado?"cancel":"done"}">${u.bloqueado?"Inativo":"Ativo"}</span></div></div></div><div class="user-card-actions"><button type="button" class="secondary" onclick="changeUserRole('${u.id}','${u.papel==='admin'?'colaborador':'admin'}')">${u.papel==='admin'?'Tornar colaborador':'Tornar administrador'}</button><button type="button" class="${u.bloqueado?'orange':'danger'}" onclick="toggleUserBlock('${u.id}',${!u.bloqueado})">${u.bloqueado?'Reativar':'Bloquear'}</button></div></article>`}).join("")||'<div class="empty">Nenhum usuário corresponde aos filtros.</div>';
+}
+
 window.changeUserRole=async(id,papel)=>{if(!isAdmin)return;if(!confirm(`Alterar o acesso deste usuário para ${papel}?`))return;try{await callUserAdmin("role",{user_id:id,papel});toast("Permissão atualizada.");await loadUsers();}catch(e){toast(e.message);}};
 window.toggleUserBlock=async(id,bloqueado)=>{if(!isAdmin)return;if(id===currentUser.id&&bloqueado){toast("Você não pode bloquear sua própria conta.");return;}if(!confirm(bloqueado?"Bloquear este usuário?":"Reativar este usuário?"))return;try{await callUserAdmin("status",{user_id:id,bloqueado});toast(bloqueado?"Usuário bloqueado.":"Usuário reativado.");await loadUsers();}catch(e){toast(e.message);}};
 $("usersBtn").onclick=()=>{$("usersPanel").classList.toggle("hidden");if(!$("usersPanel").classList.contains("hidden"))loadUsers();};
 $("reloadUsersBtn").onclick=loadUsers;
+["userSearch","userRoleFilter","userStatusFilter"].forEach(id=>$(id)?.addEventListener(id==="userSearch"?"input":"change",renderUsersList));
 $("userForm").onsubmit=async ev=>{ev.preventDefault();if(!isAdmin)return;const btn=$("createUserBtn");btn.disabled=true;try{await callUserAdmin("create",{nome:$("newUserName").value.trim(),email:$("newUserEmail").value.trim(),password:$("newUserPassword").value,papel:$("newUserRole").value});$("userForm").reset();toast("Usuário cadastrado com sucesso.");await loadUsers();}catch(e){toast("Não foi possível cadastrar: "+e.message);}finally{btn.disabled=false;}};
 
 </script>
